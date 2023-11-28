@@ -1,0 +1,190 @@
+\documentclass[sn-aps]{snjnl}% Basic Springer Nature Reference Style/Chemistry 
+
+\usepackage{fullpage}
+\usepackage{graphicx}%
+\usepackage{amsmath,amssymb,amsfonts}%
+\usepackage{xcolor}%
+\usepackage{textcomp}%
+\usepackage{manyfoot}%
+\usepackage{url}%
+\usepackage{listings}%
+%%%%
+
+\graphicspath{{Figures/}}
+
+
+\begin{document}
+
+\title[Article Title]{Camera Calibration Models used in DaVis 10.1}
+
+
+\author*[1]{\fnm{Fernando} \sur{Zigunov}}\email{fzigunov@lanl.gov}
+
+
+\affil*[1]{\orgdiv{Physics Division}, \orgname{Los Alamos National Laboratory}, \city{Los Alamos}, \state{NM}, \country{USA}}
+
+
+\abstract{Here I lay down the equations used by DaVis (reverse engineered from images) of how the two calibration models (pinhole and polynomial) in DaVis 10.1. convert between world and camera coordinates.}
+
+
+\maketitle
+
+\section{Pinhole Camera Calibration}\label{sec1}
+
+The pinhole calibration model uses a model outlined in OpenCV (details in this link \url{https://docs.opencv.org/4.x/d9/d0c/group__calib3d.html}). Defining the world coordinates, in millimeters, as:
+
+\begin{equation}
+	X_w = \begin{bmatrix}
+		x_w \\ y_w \\ z_w
+	\end{bmatrix}
+\end{equation}
+
+The camera coordinates $X_c$ are found through a projective transformation through the camera extrinsics:
+
+\begin{equation}
+	X_c = \begin{bmatrix}
+		x_c \\ y_c \\ z_c
+	\end{bmatrix} = R X_w + T
+\end{equation}
+
+\noindent where the rotation matrix is defined by its Euler angles:
+
+\begin{equation}
+	R =  R_z(r_z) R_y(r_y)  R_x(r_x)
+\end{equation}
+
+DaVis produces a \textit{Calibration.xml} file, which has XML tags referring to the parameters for each camera. All parameters are found under \textit{Calibration/CoordinateSystemsForEachView/CoordinateSystem/CoordinateMapper}, and the paths provided below will refer to the individual parameters under this path.
+
+The rotation matrix angles are provided under \textit{.../PinholeParameters/ExternalCameraParameters/RotationAngles}. The Euler rotation matrices are provided below for completeness:
+
+\begin{equation}
+	R =  \begin{bmatrix}
+	\cos{r_z} & -\sin{r_z} & 0 \\ \sin{r_z}  &\cos{r_z}& 0 \\ 0& 0& 1
+	\end{bmatrix}
+\begin{bmatrix}
+	\cos{r_y} & 0 & \sin{r_y} \\ 0 & 1 & 0 \\ -\sin{r_y}  &0 &\cos{r_y}
+\end{bmatrix}
+\begin{bmatrix}
+	1&0&0 \\ 0 & \cos{r_x} & -\sin{r_x}  \\ 0& \sin{r_x}  &\cos{r_x}
+\end{bmatrix}
+\end{equation}
+
+The translation vector $T$ is under \textit{.../PinholeParameters/ExternalCameraParameters/TranslationMm}:
+
+\begin{equation}
+	T = \begin{bmatrix}
+		t_x \\ t_y \\ t_z
+	\end{bmatrix}
+\end{equation}
+
+According to OpenCV, the 3D camera coordinates $X_c$ is converted to 2D coordinates by first scaling:
+
+\begin{equation}
+	x^\prime = \frac{x_c}{z_c}
+\end{equation}
+
+\begin{equation}
+	y^\prime = \frac{y_c}{z_c}
+\end{equation}
+
+A radius coordinate is also defined for radial and tangential distortion:
+
+\begin{equation}
+	r^2 = {x^\prime}^2 +{y^\prime}^2
+\end{equation}
+
+The distorted coordinates $x^{\prime \prime}$ and $y^{\prime \prime}$ are defined:
+
+\begin{equation}
+	x^{\prime \prime} = x^\prime (1+k_1r^2 +k_2 r^4) + 2p_1 x^\prime y^\prime + p_2 (r^2 + 2{x^\prime}^2)
+\end{equation}
+\begin{equation}
+y^{\prime \prime} = y^\prime (1+k_1r^2 +k_2 r^4) + 2p_2 x^\prime y^\prime + p_1 (r^2 + 2{y^\prime}^2)
+\end{equation}
+
+The radial distortion coefficients $k_1$ and $k_2$ are stored under  \textit{.../PinholeParameters/InternalCameraParameters/RadialDistortion}. 
+
+Similarly, the tangential distortion parameters $p_1$ and $p_2$ are stored under \textit{.../PinholeParameters/InternalCameraParameters/TangentialDistortion}.
+
+Once the distorted coordinates are found, the camera coordinates in pixel space $u$ and $v$ are found by:
+
+\begin{equation}
+	u=x^{\prime \prime} \frac{f_x}{S_{px}} + x_0
+\end{equation}
+
+\begin{equation}
+	v=y^{\prime \prime} \frac{f_y}{S_{px}} + y_0
+\end{equation}
+
+The focal distances $f_x$ and $f_y$ are found in \textit{.../PinholeParameters/InternalCameraParameters/FocalLengthPixel}. The scaling factor for the pixel size $S_{px}$, is under \textit{.../PinholeParameters/InternalCameraParameters/SensorPixelSizeMm}. The principal points (origins) $x_0$ and $y_0$ are under \textit{.../PinholeParameters/InternalCameraParameters/OriginPixelPosition}.
+
+Note: these pixel coordinates are based on zero-indexed arrays. If the arrays used are from Matlab (one-indexed), add one to the values of $u$ and $v$.
+
+\newpage
+
+
+\section{Polynomial Camera Calibration}\label{sec2}
+
+For the $3^{rd}$ order polynomial calibration used in DaVis, most of the calculations are described in the GUI screen, but there are a couple scaling factors in the \textit{Calibration.xml} file that can be a source of confusion. Furthermore, the polynomials are only defined at given $z$ coordinates (i.e., coordinates normal to the calibration plate surface). If one needs a polynomial calibration at a different $z$ coordinate, it is unclear what needs to be done, however it appears that a linear interpolation between the coefficients (all coefficients) used is a reasonable solution. From my experience with the DaVis model, it always generates two polynomial models at two different $z$ planes. The polynomial $z$ coordinate is stored under \textit{.../PolynomialParameters/PolynomialMapping/ZPosition/Value}. Note the value given ($z_{pos}$) needs to be scaled and offset:
+
+\begin{equation}
+	z_w = (z_{pos} - o_z)f_z
+\end{equation}
+
+Where $o_z$ is under \textit{.../PolynomialParameters/Scales/LinearScaleZ/OffsetMm} and the factors $f_z$ is in \textit{.../PolynomialParameters/Scales/LinearScaleZ/FactorMmPerPixel}. Note the equation is different than the next few equations (I don't know why).
+ 
+
+With these points highlighted, the model starts with the world coordinates $x_w$ and $y_w$ in millimeters ($z_w$ is assumed constant at a given plane). The scaled coordinates $x^\prime$, $y^\prime$ are defined:
+
+\begin{equation}
+	x^\prime = \frac{x_w - o_x}{f_x}
+\end{equation}
+
+\begin{equation}
+	y^\prime = \frac{y_w - o_y}{f_y}
+\end{equation}
+
+The symbols are reused here, but are not to be confused with the symbols in the previous section. The offsets $o_x$, $o_y$ are stored under \textit{.../PolynomialParameters/Scales/LinearScaleX/OffsetMm} and \textit{LinearScaleY/OffsetMm}. The factors $f_x$ and $f_y$ are stored in \textit{.../PolynomialParameters/Scales/LinearScaleX/FactorMmPerPixel} and \textit{LinearScaleY/FactorMmPerPixel}.
+
+Another scaling is also performed for the polynomial distortion:
+
+\begin{equation}
+	s = \frac{2(x^\prime -s_0)}{n_x}
+\end{equation}
+
+\begin{equation}
+	t = \frac{2(y^\prime -t_0)}{n_y}
+\end{equation}
+
+The origin $s_0$ and $t_0$ are under \textit{.../PolynomialParameters/PolynomialMapping/Origin}, and the normalization factors $n_x$, $n_y$ are under \textit{.../PolynomialParameters/PolynomialMapping/NormalisationFactor}.
+
+The polynomial distortions $\Delta x$ and $\Delta y$ are defined as:
+
+\begin{equation}
+	\Delta x = a_0 + a_s s+a_{s^2} s^2+a_{s^3} s^3+a_{t} t+a_{t^2} t^2+a_{t^2} t^3+a_{st} st +a_{st^2} st^2+a_{s^2t} s^2t
+\end{equation}
+
+\begin{equation}
+	\Delta y = a_0 + b_s s+b_{s^2} s^2+b_{s^3} s^3+b_{t} t+b_{t^2} t^2+b_{t^2} t^3+b_{st} st +b_{st^2} st^2+b_{s^2t} s^2t
+\end{equation}
+
+All coefficients are found under \textit{.../PolynomialParameters/PolynomialMapping/Polynomial3rdOrder/CoefficientsA} and \textit{.../CoefficientsB}.
+
+Finally, the coordinates in pixel space ($u$, $v$) are found:
+
+\begin{equation}
+	u = x^\prime-\Delta x
+\end{equation}
+
+\begin{equation}
+	v = y^\prime-\Delta y
+\end{equation}
+
+
+Note in both polynomial and pinhole calibration the camera model is one-way only (i.e., only the \textit{World-to-Camera} function is defined). The reverse function (\textit{Camera-to-World}) must be defined by solving a matrix equation or an optimization problem for the polynomial calibration as well as the distorted pinhole model. 
+
+
+
+
+
+\end{document}

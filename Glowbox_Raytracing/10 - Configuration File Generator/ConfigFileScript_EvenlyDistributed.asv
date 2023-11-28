@@ -1,0 +1,73 @@
+clear; clc; close all;
+
+%This generates a .conf file for the cameras and renderer according to some
+%automated rule.
+
+%% =====1. Camera definition=======
+%All cameras
+ImageWidthPixels = 1024; ImageHeightPixels = 1024;
+sensorWidth = 0.015; sensorHeight = 0.015;
+lensFnumber = 22; lensZlocation = 0.115; lensFocalLength = 0.105;
+cameraTarget = [0 0 0];
+
+%Calculates required distance to focus
+objectDistance = (lensFocalLength*lensZlocation)/(lensZlocation-lensFocalLength);
+sensorDistance = objectDistance + lensZlocation; %this is the distance used to locate the sensor
+
+%Makes a ring of cameras at the top
+zHeight = 0.5;
+Cameras = struct;
+nCam=8;
+for i = 1:nCam
+    Cameras(i).ImageWidthPixels = ImageWidthPixels;
+    Cameras(i).ImageHeightPixels = ImageHeightPixels;
+    Cameras(i).sensorWidth = sensorWidth;
+    Cameras(i).sensorHeight = sensorHeight;
+    Cameras(i).lensFnumber = lensFnumber;
+    Cameras(i).lensZlocation = lensZlocation;
+    Cameras(i).lensFocalLength = lensFocalLength;
+    Cameras(i).cameraTarget = cameraTarget;
+
+    r = sqrt(sensorDistance^2 - zHeight^2);
+    theta = (i/nCam)*2*pi;
+    Cameras(i).cameraSensorPosition = [r*cos(theta), r*sin(theta), zHeight];
+    plot3(Cameras(i).cameraSensorPosition(1), Cameras(i).cameraSensorPosition(2), Cameras(i).cameraSensorPosition(3), 'b*'); hold on; daspect([1 1 1])
+    plot3([Cameras(i).cameraSensorPosition(1) Cameras(i).cameraTarget(1)], [Cameras(i).cameraSensorPosition(2) Cameras(i).cameraTarget(2)], [Cameras(i).cameraSensorPosition(3) Cameras(i).cameraTarget(3)], 'b-'); 
+end
+
+%Makes a ring of cameras at the bottom
+zHeight = -0.7;
+Cameras = struct;
+nCam=8;
+dtheta=pi/nCam;
+for i = 9:nCam*2
+    Cameras(i).ImageWidthPixels = ImageWidthPixels;
+    Cameras(i).ImageHeightPixels = ImageHeightPixels;
+    Cameras(i).sensorWidth = sensorWidth;
+    Cameras(i).sensorHeight = sensorHeight;
+    Cameras(i).lensFnumber = lensFnumber;
+    Cameras(i).lensZlocation = lensZlocation;
+    Cameras(i).lensFocalLength = lensFocalLength;
+    Cameras(i).cameraTarget = cameraTarget;
+
+    r = sqrt(sensorDistance^2 - zHeight^2);
+    theta = dtheta + (i/nCam)*2*pi;
+    Cameras(i).cameraSensorPosition = [r*cos(theta), r*sin(theta), zHeight];
+    plot3(Cameras(i).cameraSensorPosition(1), Cameras(i).cameraSensorPosition(2), Cameras(i).cameraSensorPosition(3), 'k*'); hold on; daspect([1 1 1])
+    plot3([Cameras(i).cameraSensorPosition(1) Cameras(i).cameraTarget(1)], [Cameras(i).cameraSensorPosition(2) Cameras(i).cameraTarget(2)], [Cameras(i).cameraSensorPosition(3) Cameras(i).cameraTarget(3)], 'k-'); 
+end
+
+
+%% =====2. File output=======
+
+%Prepares contents in memory
+FileContents = [['Glowbox_CameraCount ' num2str(nCam*2)], 'RP_NumberOfThreadsPerSide 8', 'RP_RaysTracedPerPixel 100', ''];
+
+for i=1:length(Cameras)
+    FileContents(end+1) = ['CP_ImageWidthPixels ' num2str(i-1) ' ' num2str(Cameras(i).ImageWidthPixels)];
+    FileContents(end+1) = '';
+end
+
+
+
+writelines(FileContents,"Arguments.conf");
