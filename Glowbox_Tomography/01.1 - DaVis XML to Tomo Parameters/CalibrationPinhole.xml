@@ -1,0 +1,139 @@
+<?xml version="1.0"?>
+<Calibration Version="2" CalibrationIdentifier="231113_173648" SourceSetPath="Y:/EXPERIMENT-FISHTANK/20 - Experimental Data/01 - Experiments with Useful Data/2023.10.25.1 - New Test STB/Tomo/Calib_00_to_50mm/Reorganize frames" SourceSetDateTime="11/13/23 5:04 PM">
+	<CoordinateSystemsForEachView CoordinateSystemIdentifier="0">
+		<CoordinateSystem FieldOfView="SameForAllCameras">
+			<CoordinateMapper CameraIdentifier="1" Type="PinholeOpenCV" GroupId="1">
+				<PinholeParameters Bundled="false">
+					<CommonParameters>
+						<FitError RMS="0.18269205106791564" />
+						<CoordinateSystemOrientation Value="RightHanded" />
+						<CorrectedImageSize Width="4220" Height="1899" />
+						<RegionWithinCorrectedImage x="0" y="0" Width="4220" Height="1899" />
+						<OriginalImageSize Width="2000" Height="1336" />
+						<PixelPerMmFactor Value="16.958841740140258" />
+					</CommonParameters>
+					<InternalCameraParameters>
+						<SensorPixelSizeMm Value="0.017999999999999999" />
+						<FocalLengthPixel x="165.42628373979289" y="165.42628373979289" />
+						<PixelSkew Value="0" />
+						<OriginPixelPosition x="2581.660863724619" y="1142.5156710396432" />
+						<RadialDistortion radialDistortionCoefficient1="1.5028785996237481" radialDistortionCoefficient2="-17.612813958555353" />
+						<TangentialDistortion tangentialDistortionCoefficient1="-0.10042298201382852" tangentialDistortionCoefficient2="-0.017176716843863411" />
+						<PrincipalPoint x="806.9558932873897" y="-53.59336655366495" />
+					</InternalCameraParameters>
+					<ExternalCameraParameters>
+						<TranslationMm Tx="33.118106223471045" Ty="56.576004454684252" Tz="575.62276686571158" />
+						<RotationAngles Rx="-2.6905344183060129" Ry="-0.93540588730586816" Rz="-0.32876785875695697" />
+					</ExternalCameraParameters>
+					<Version Value="2" />
+					<Scales>
+						<LinearScaleX FactorMmPerPixel="0.058966291172649947" OffsetMm="-152.23096619942083" Unit="mm" Description="" />
+						<LinearScaleY FactorMmPerPixel="-0.058966291172649947" OffsetMm="67.369911727839138" Unit="mm" Description="" />
+						<LinearScaleZ FactorMmPerPixel="0.058966291172649947" OffsetMm="0" Unit="mm" Description="" />
+						<LinearScaleI FactorMmPerPixel="1" OffsetMm="0" Unit="" Description="" />
+					</Scales>
+					<Transformations ChipSizeWidth="0" ChipSizeHeight="0" AoiOriginX="0" AoiOriginY="0" BinningX="1" BinningY="1" FrameRotation="0" />
+				</PinholeParameters>
+			</CoordinateMapper>
+			<CoordinateMapper CameraIdentifier="2" Type="PinholeOpenCV" GroupId="1">
+				<PinholeParameters Bundled="false">
+					<CommonParameters>
+						<FitError RMS="0.22726329741670317" />
+						<CoordinateSystemOrientation Value="RightHanded" />
+						<CorrectedImageSize Width="4220" Height="1899" />
+						<RegionWithinCorrectedImage x="0" y="0" Width="4220" Height="1899" />
+						<OriginalImageSize Width="2000" Height="1336" />
+						<PixelPerMmFactor Value="16.958841740140258" />
+					</CommonParameters>
+					<InternalCameraParameters>
+						<SensorPixelSizeMm Value="0.017999999999999999" />
+						<FocalLengthPixel x="185.66725690255163" y="185.66725690255163" />
+						<PixelSkew Value="0" />
+						<OriginPixelPosition x="2581.660863724619" y="1142.5156710396432" />
+						<RadialDistortion radialDistortionCoefficient1="0.26873578029307299" radialDistortionCoefficient2="2.144782865825428" />
+						<TangentialDistortion tangentialDistortionCoefficient1="-0.068637595181510955" tangentialDistortionCoefficient2="0.015980768831811435" />
+						<PrincipalPoint x="1407.0709520634666" y="-593.08855099132768" />
+					</InternalCameraParameters>
+					<ExternalCameraParameters>
+						<TranslationMm Tx="-9.5731920441135117" Ty="101.97454412168389" Tz="698.24272351548848" />
+						<RotationAngles Rx="2.6439554989530936" Ry="-0.98667472498169273" Rz="0.3980197250434257" />
+					</ExternalCameraParameters>
+					<Version Value="2" />
+					<Scales>
+						<LinearScaleX FactorMmPerPixel="0.058966291172649947" OffsetMm="-152.23096619942083" Unit="mm" Description="" />
+						<LinearScaleY FactorMmPerPixel="-0.058966291172649947" OffsetMm="67.369911727839138" Unit="mm" Description="" />
+						<LinearScaleZ FactorMmPerPixel="0.058966291172649947" OffsetMm="0" Unit="mm" Description="" />
+						<LinearScaleI FactorMmPerPixel="1" OffsetMm="0" Unit="" Description="" />
+					</Scales>
+					<Transformations ChipSizeWidth="0" ChipSizeHeight="0" AoiOriginX="0" AoiOriginY="0" BinningX="1" BinningY="1" FrameRotation="0" />
+				</PinholeParameters>
+			</CoordinateMapper>
+			<CoordinateMapper CameraIdentifier="3" Type="PinholeOpenCV" GroupId="1">
+				<PinholeParameters Bundled="false">
+					<CommonParameters>
+						<FitError RMS="0.41721970397548075" />
+						<CoordinateSystemOrientation Value="RightHanded" />
+						<CorrectedImageSize Width="4220" Height="1899" />
+						<RegionWithinCorrectedImage x="0" y="0" Width="4220" Height="1899" />
+						<OriginalImageSize Width="2000" Height="1336" />
+						<PixelPerMmFactor Value="16.958841740140258" />
+					</CommonParameters>
+					<InternalCameraParameters>
+						<SensorPixelSizeMm Value="0.017999999999999999" />
+						<FocalLengthPixel x="174.57778004472084" y="174.57778004472084" />
+						<PixelSkew Value="0" />
+						<OriginPixelPosition x="2581.660863724619" y="1142.5156710396432" />
+						<RadialDistortion radialDistortionCoefficient1="-1.694594529724198" radialDistortionCoefficient2="6.5685149100029685" />
+						<TangentialDistortion tangentialDistortionCoefficient1="0.087292218726344073" tangentialDistortionCoefficient2="0.014350129134492117" />
+						<PrincipalPoint x="1476.4809439800929" y="-1259.2784322274854" />
+					</InternalCameraParameters>
+					<ExternalCameraParameters>
+						<TranslationMm Tx="-23.348269313013112" Ty="148.91973243626111" Tz="654.69809050378717" />
+						<RotationAngles Rx="0.4275126995984776" Ry="-0.57135362785393795" Rz="2.8997929144202175" />
+					</ExternalCameraParameters>
+					<Version Value="2" />
+					<Scales>
+						<LinearScaleX FactorMmPerPixel="0.058966291172649947" OffsetMm="-152.23096619942083" Unit="mm" Description="" />
+						<LinearScaleY FactorMmPerPixel="-0.058966291172649947" OffsetMm="67.369911727839138" Unit="mm" Description="" />
+						<LinearScaleZ FactorMmPerPixel="0.058966291172649947" OffsetMm="0" Unit="mm" Description="" />
+						<LinearScaleI FactorMmPerPixel="1" OffsetMm="0" Unit="" Description="" />
+					</Scales>
+					<Transformations ChipSizeWidth="0" ChipSizeHeight="0" AoiOriginX="0" AoiOriginY="0" BinningX="1" BinningY="1" FrameRotation="0" />
+				</PinholeParameters>
+			</CoordinateMapper>
+			<CoordinateMapper CameraIdentifier="4" Type="PinholeOpenCV" GroupId="1">
+				<PinholeParameters Bundled="false">
+					<CommonParameters>
+						<FitError RMS="0.7878827927679064" />
+						<CoordinateSystemOrientation Value="RightHanded" />
+						<CorrectedImageSize Width="4220" Height="1899" />
+						<RegionWithinCorrectedImage x="0" y="0" Width="4220" Height="1899" />
+						<OriginalImageSize Width="2000" Height="1336" />
+						<PixelPerMmFactor Value="16.958841740140258" />
+					</CommonParameters>
+					<InternalCameraParameters>
+						<SensorPixelSizeMm Value="0.017999999999999999" />
+						<FocalLengthPixel x="196.63380013880834" y="196.63380013880834" />
+						<PixelSkew Value="0" />
+						<OriginPixelPosition x="2581.660863724619" y="1142.5156710396432" />
+						<RadialDistortion radialDistortionCoefficient1="6.1252145464965295" radialDistortionCoefficient2="-1595.530078639109" />
+						<TangentialDistortion tangentialDistortionCoefficient1="-0.012992161016030292" tangentialDistortionCoefficient2="0.0074679510860363512" />
+						<PrincipalPoint x="889.9939171328914" y="817.24523167112613" />
+					</InternalCameraParameters>
+					<ExternalCameraParameters>
+						<TranslationMm Tx="21.67479995273737" Ty="-0.76117561798125166" Tz="639.27679086024466" />
+						<RotationAngles Rx="-0.3015555382026488" Ry="-0.66479489085198107" Rz="-2.95065752596454" />
+					</ExternalCameraParameters>
+					<Version Value="2" />
+					<Scales>
+						<LinearScaleX FactorMmPerPixel="0.058966291172649947" OffsetMm="-152.23096619942083" Unit="mm" Description="" />
+						<LinearScaleY FactorMmPerPixel="-0.058966291172649947" OffsetMm="67.369911727839138" Unit="mm" Description="" />
+						<LinearScaleZ FactorMmPerPixel="0.058966291172649947" OffsetMm="0" Unit="mm" Description="" />
+						<LinearScaleI FactorMmPerPixel="1" OffsetMm="0" Unit="" Description="" />
+					</Scales>
+					<Transformations ChipSizeWidth="0" ChipSizeHeight="0" AoiOriginX="0" AoiOriginY="0" BinningX="1" BinningY="1" FrameRotation="0" />
+				</PinholeParameters>
+			</CoordinateMapper>
+		</CoordinateSystem>
+	</CoordinateSystemsForEachView>
+</Calibration>
