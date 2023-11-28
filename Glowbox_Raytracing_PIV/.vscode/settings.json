@@ -1,0 +1,10 @@
+{
+    "files.associations": {
+        "vector": "cpp",
+        "cmath": "cpp",
+        "fstream": "cpp",
+        "xstring": "cpp",
+        "string": "cpp",
+        "cstdlib": "cpp"
+    }
+}
