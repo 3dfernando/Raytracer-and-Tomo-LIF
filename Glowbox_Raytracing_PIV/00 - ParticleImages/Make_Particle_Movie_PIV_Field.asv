@@ -1,0 +1,23 @@
+clear; clc; close all;
+
+%Loads the velocity field
+H5File='Y:\EXPERIMENT-FISHTANK\03 - Tomography Algorithm Development\30 - Reference Boxes\03 - Mixing Turbulence - Actual PIV\HDF5_VTK\mixing512_Velocity.h5';
+V=h5read(H5File,'/Velocity_1000');
+
+BoxSize = 0.1;
+ParticleCount = 10000;
+particleCoords = (rand(3,ParticleCount) - 0.5)*BoxSize;
+
+%% Saves particle trajectories
+for i=1:10
+    dataStructure(1).name = 'PIV';
+    dataStructure(1).data = particleCoords;
+    
+    VTKfile=['PIV_10000_Movie_' num2str(i,'%04f') '.vtk'];
+    vtkwrite(VTKFile,'field', 'PARTICLES', dataStructure, 'BINARY')
+    
+    plot3(particleCoords(1,:), particleCoords(2,:), particleCoords(3,:), 'b.');
+    daspect([1 1 1])
+
+end
+

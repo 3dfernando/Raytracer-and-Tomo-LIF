@@ -1,0 +1,107 @@
+﻿Build started 11/27/2023 3:12:49 PM.
+Logging verbosity is set to: Normal.     1>Project "Y:\EXPERIMENT-FISHTANK\03 - Tomography Algorithm Development\01 - Raytracing\10 - Gitlab\Glowbox_Tomography\GlowBox_R00.vcxproj" on node 2 (Build target(s)).
+     1>InitializeBuildStatus:
+         Touching "x64\Release\Glowbox_R01.tlog\unsuccessfulbuild".
+       ClCompile:
+         C:\Program Files\Microsoft Visual Studio\2022\Professional\VC\Tools\MSVC\14.34.31933\bin\HostX64\x64\CL.exe /c /I"C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v11.8\include" /Zi /nologo /W3 /WX- /diagnostics:column /sdl /O2 /Oi /GL /D NDEBUG /D _CONSOLE /D _UNICODE /D UNICODE /Gm- /EHsc /MD /GS /Gy /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /openmp /permissive- /Fo"x64\Release\\" /Fd"x64\Release\vc143.pdb" /external:W3 /Gd /TP /FC /errorReport:prompt Tomography_R03.cpp
+         Tomography_R03.cpp
+     1>Y:\EXPERIMENT-FISHTANK\03 - Tomography Algorithm Development\01 - Raytracing\10 - Gitlab\Glowbox_Tomography\Tomography_R03.cpp(326,16): warning C4477: 'printf' : format string '%d' requires an argument of type 'int', but variadic argument 2 has type 'unsigned __int64'
+       Y:\EXPERIMENT-FISHTANK\03 - Tomography Algorithm Development\01 - Raytracing\10 - Gitlab\Glowbox_Tomography\Tomography_R03.cpp(326,16): message : consider using '%zd' in the format string
+     1>Y:\EXPERIMENT-FISHTANK\03 - Tomography Algorithm Development\01 - Raytracing\10 - Gitlab\Glowbox_Tomography\Tomography_R03.cpp(385,51): warning C4267: '=': conversion from 'size_t' to 'int', possible loss of data
+     1>Y:\EXPERIMENT-FISHTANK\03 - Tomography Algorithm Development\01 - Raytracing\10 - Gitlab\Glowbox_Tomography\Tomography_R03.cpp(386,51): warning C4267: '=': conversion from 'size_t' to 'int', possible loss of data
+     1>Y:\EXPERIMENT-FISHTANK\03 - Tomography Algorithm Development\01 - Raytracing\10 - Gitlab\Glowbox_Tomography\Tomography_R03.cpp(769,28): warning C4477: 'printf' : format string '%d' requires an argument of type 'int', but variadic argument 3 has type 'unsigned __int64'
+       Y:\EXPERIMENT-FISHTANK\03 - Tomography Algorithm Development\01 - Raytracing\10 - Gitlab\Glowbox_Tomography\Tomography_R03.cpp(769,28): message : consider using '%zd' in the format string
+     1>Y:\EXPERIMENT-FISHTANK\03 - Tomography Algorithm Development\01 - Raytracing\10 - Gitlab\Glowbox_Tomography\Tomography_R03.cpp(1219,83): warning C4244: '=': conversion from 'double' to 'float', possible loss of data
+     1>Y:\EXPERIMENT-FISHTANK\03 - Tomography Algorithm Development\01 - Raytracing\10 - Gitlab\Glowbox_Tomography\Tomography_R03.cpp(1224,82): warning C4244: '=': conversion from 'double' to 'float', possible loss of data
+     1>Y:\EXPERIMENT-FISHTANK\03 - Tomography Algorithm Development\01 - Raytracing\10 - Gitlab\Glowbox_Tomography\Tomography_R03.cpp(1229,82): warning C4244: '=': conversion from 'double' to 'float', possible loss of data
+     1>Y:\EXPERIMENT-FISHTANK\03 - Tomography Algorithm Development\01 - Raytracing\10 - Gitlab\Glowbox_Tomography\Tomography_R03.cpp(1432,51): warning C4244: '=': conversion from 'double' to 'float', possible loss of data
+     1>Y:\EXPERIMENT-FISHTANK\03 - Tomography Algorithm Development\01 - Raytracing\10 - Gitlab\Glowbox_Tomography\Tomography_R03.cpp(1433,45): warning C4244: '=': conversion from 'double' to 'float', possible loss of data
+     1>Y:\EXPERIMENT-FISHTANK\03 - Tomography Algorithm Development\01 - Raytracing\10 - Gitlab\Glowbox_Tomography\Tomography_R03.cpp(1434,45): warning C4244: '=': conversion from 'double' to 'float', possible loss of data
+     1>Y:\EXPERIMENT-FISHTANK\03 - Tomography Algorithm Development\01 - Raytracing\10 - Gitlab\Glowbox_Tomography\Tomography_R03.cpp(1435,39): warning C4244: '=': conversion from 'double' to 'float', possible loss of data
+     1>Y:\EXPERIMENT-FISHTANK\03 - Tomography Algorithm Development\01 - Raytracing\10 - Gitlab\Glowbox_Tomography\Tomography_R03.cpp(1436,45): warning C4244: '=': conversion from 'double' to 'float', possible loss of data
+     1>Y:\EXPERIMENT-FISHTANK\03 - Tomography Algorithm Development\01 - Raytracing\10 - Gitlab\Glowbox_Tomography\Tomography_R03.cpp(1437,39): warning C4244: '=': conversion from 'double' to 'float', possible loss of data
+     1>Y:\EXPERIMENT-FISHTANK\03 - Tomography Algorithm Development\01 - Raytracing\10 - Gitlab\Glowbox_Tomography\Tomography_R03.cpp(1438,39): warning C4244: '=': conversion from 'double' to 'float', possible loss of data
+     1>Y:\EXPERIMENT-FISHTANK\03 - Tomography Algorithm Development\01 - Raytracing\10 - Gitlab\Glowbox_Tomography\Tomography_R03.cpp(1439,33): warning C4244: '=': conversion from 'double' to 'float', possible loss of data
+     1>Y:\EXPERIMENT-FISHTANK\03 - Tomography Algorithm Development\01 - Raytracing\10 - Gitlab\Glowbox_Tomography\Tomography_R03.cpp(1483,35): warning C4267: 'initializing': conversion from 'size_t' to 'long', possible loss of data
+     1>Y:\EXPERIMENT-FISHTANK\03 - Tomography Algorithm Development\01 - Raytracing\10 - Gitlab\Glowbox_Tomography\Tomography_R03.cpp(1489,34): warning C4244: 'initializing': conversion from 'double' to 'float', possible loss of data
+     1>Y:\EXPERIMENT-FISHTANK\03 - Tomography Algorithm Development\01 - Raytracing\10 - Gitlab\Glowbox_Tomography\Tomography_R03.cpp(1495,32): warning C4244: 'initializing': conversion from 'unsigned __int64' to 'float', possible loss of data
+     1>Y:\EXPERIMENT-FISHTANK\03 - Tomography Algorithm Development\01 - Raytracing\10 - Gitlab\Glowbox_Tomography\Tomography_R03.cpp(1503,24): warning C4477: 'printf' : format string '%s' requires an argument of type 'char *', but variadic argument 2 has type 'std::string'
+     1>Y:\EXPERIMENT-FISHTANK\03 - Tomography Algorithm Development\01 - Raytracing\10 - Gitlab\Glowbox_Tomography\Tomography_R03.cpp(1503,24): warning C4477: 'printf' : format string '%d' requires an argument of type 'int', but variadic argument 5 has type 'unsigned __int64'
+       Y:\EXPERIMENT-FISHTANK\03 - Tomography Algorithm Development\01 - Raytracing\10 - Gitlab\Glowbox_Tomography\Tomography_R03.cpp(1503,24): message : consider using '%zd' in the format string
+     1>Y:\EXPERIMENT-FISHTANK\03 - Tomography Algorithm Development\01 - Raytracing\10 - Gitlab\Glowbox_Tomography\Tomography_R03.cpp(1561,53): warning C4244: '=': conversion from 'double' to 'float', possible loss of data
+     1>Y:\EXPERIMENT-FISHTANK\03 - Tomography Algorithm Development\01 - Raytracing\10 - Gitlab\Glowbox_Tomography\Tomography_R03.cpp(1562,53): warning C4244: '=': conversion from 'double' to 'float', possible loss of data
+     1>Y:\EXPERIMENT-FISHTANK\03 - Tomography Algorithm Development\01 - Raytracing\10 - Gitlab\Glowbox_Tomography\Tomography_R03.cpp(1563,53): warning C4244: '=': conversion from 'double' to 'float', possible loss of data
+     1>Y:\EXPERIMENT-FISHTANK\03 - Tomography Algorithm Development\01 - Raytracing\10 - Gitlab\Glowbox_Tomography\Tomography_R03.cpp(1565,54): warning C4244: '=': conversion from 'double' to 'float', possible loss of data
+     1>Y:\EXPERIMENT-FISHTANK\03 - Tomography Algorithm Development\01 - Raytracing\10 - Gitlab\Glowbox_Tomography\Tomography_R03.cpp(1566,54): warning C4244: '=': conversion from 'double' to 'float', possible loss of data
+     1>Y:\EXPERIMENT-FISHTANK\03 - Tomography Algorithm Development\01 - Raytracing\10 - Gitlab\Glowbox_Tomography\Tomography_R03.cpp(1567,54): warning C4244: '=': conversion from 'double' to 'float', possible loss of data
+     1>Y:\EXPERIMENT-FISHTANK\03 - Tomography Algorithm Development\01 - Raytracing\10 - Gitlab\Glowbox_Tomography\Tomography_R03.cpp(1579,65): warning C4244: '+=': conversion from 'double' to 'float', possible loss of data
+     1>Y:\EXPERIMENT-FISHTANK\03 - Tomography Algorithm Development\01 - Raytracing\10 - Gitlab\Glowbox_Tomography\Tomography_R03.cpp(1620,62): warning C4244: 'initializing': conversion from 'double' to 'float', possible loss of data
+     1>Y:\EXPERIMENT-FISHTANK\03 - Tomography Algorithm Development\01 - Raytracing\10 - Gitlab\Glowbox_Tomography\Tomography_R03.cpp(1641,63): warning C4244: '=': conversion from 'double' to 'float', possible loss of data
+     1>Y:\EXPERIMENT-FISHTANK\03 - Tomography Algorithm Development\01 - Raytracing\10 - Gitlab\Glowbox_Tomography\Tomography_R03.cpp(1642,63): warning C4244: '=': conversion from 'double' to 'float', possible loss of data
+     1>Y:\EXPERIMENT-FISHTANK\03 - Tomography Algorithm Development\01 - Raytracing\10 - Gitlab\Glowbox_Tomography\Tomography_R03.cpp(1643,63): warning C4244: '=': conversion from 'double' to 'float', possible loss of data
+     1>Y:\EXPERIMENT-FISHTANK\03 - Tomography Algorithm Development\01 - Raytracing\10 - Gitlab\Glowbox_Tomography\Tomography_R03.cpp(1680,37): warning C4244: 'initializing': conversion from 'double' to 'float', possible loss of data
+     1>Y:\EXPERIMENT-FISHTANK\03 - Tomography Algorithm Development\01 - Raytracing\10 - Gitlab\Glowbox_Tomography\Tomography_R03.cpp(1681,37): warning C4244: 'initializing': conversion from 'double' to 'float', possible loss of data
+     1>Y:\EXPERIMENT-FISHTANK\03 - Tomography Algorithm Development\01 - Raytracing\10 - Gitlab\Glowbox_Tomography\Tomography_R03.cpp(1690,65): warning C4244: '+=': conversion from 'double' to 'float', possible loss of data
+     1>Y:\EXPERIMENT-FISHTANK\03 - Tomography Algorithm Development\01 - Raytracing\10 - Gitlab\Glowbox_Tomography\Tomography_R03.cpp(1736,66): warning C4244: 'initializing': conversion from 'double' to 'float', possible loss of data
+     1>Y:\EXPERIMENT-FISHTANK\03 - Tomography Algorithm Development\01 - Raytracing\10 - Gitlab\Glowbox_Tomography\Tomography_R03.cpp(1800,13): warning C4849: OpenMP 'collapse' clause ignored in 'parallel for' directive
+     1>Y:\EXPERIMENT-FISHTANK\03 - Tomography Algorithm Development\01 - Raytracing\10 - Gitlab\Glowbox_Tomography\Tomography_R03.cpp(1907,12): warning C4477: 'printf' : format string '%d' requires an argument of type 'int', but variadic argument 1 has type 'unsigned __int64'
+       Y:\EXPERIMENT-FISHTANK\03 - Tomography Algorithm Development\01 - Raytracing\10 - Gitlab\Glowbox_Tomography\Tomography_R03.cpp(1907,12): message : consider using '%zd' in the format string
+       Link:
+         C:\Program Files\Microsoft Visual Studio\2022\Professional\VC\Tools\MSVC\14.34.31933\bin\HostX64\x64\link.exe /ERRORREPORT:PROMPT /OUT:"Y:\EXPERIMENT-FISHTANK\03 - Tomography Algorithm Development\01 - Raytracing\10 - Gitlab\Glowbox_Tomography\x64\Release\Glowbox_R01.exe" /NOLOGO /LIBPATH:"C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v11.8\lib\x64" kernel32.lib user32.lib gdi32.lib winspool.lib comdlg32.lib advapi32.lib shell32.lib ole32.lib oleaut32.lib uuid.lib odbc32.lib odbccp32.lib cudart.lib cudadevrt.lib cudart.lib cudadevrt.lib curand.lib /MANIFEST /MANIFESTUAC:"level='asInvoker' uiAccess='false'" /manifest:embed /DEBUG /PDB:"Y:\EXPERIMENT-FISHTANK\03 - Tomography Algorithm Development\01 - Raytracing\10 - Gitlab\Glowbox_Tomography\x64\Release\Glowbox_R01.pdb" /SUBSYSTEM:CONSOLE /OPT:REF /OPT:ICF /LTCG:incremental /LTCGOUT:"x64\Release\Glowbox_R01.iobj" /TLBID:1 /DYNAMICBASE /NXCOMPAT /IMPLIB:"Y:\EXPERIMENT-FISHTANK\03 - Tomography Algorithm Development\01 - Raytracing\10 - Gitlab\Glowbox_Tomography\x64\Release\Glowbox_R01.lib" /MACHINE:X64 x64\Release\Tomography_R03.obj
+         Generating code
+         27 of 6382 functions ( 0.4%) were compiled, the rest were copied from previous compilation.
+           0 functions were new in current compilation
+           110 functions had inline decision re-evaluated but remain unchanged
+         Finished generating code
+         GlowBox_R00.vcxproj -> Y:\EXPERIMENT-FISHTANK\03 - Tomography Algorithm Development\01 - Raytracing\10 - Gitlab\Glowbox_Tomography\x64\Release\Glowbox_R01.exe
+       FinalizeBuildStatus:
+         Deleting file "x64\Release\Glowbox_R01.tlog\unsuccessfulbuild".
+         Touching "x64\Release\Glowbox_R01.tlog\Glowbox_R01.lastbuildstate".
+     1>Done Building Project "Y:\EXPERIMENT-FISHTANK\03 - Tomography Algorithm Development\01 - Raytracing\10 - Gitlab\Glowbox_Tomography\GlowBox_R00.vcxproj" (Build target(s)).
+
+Build succeeded.
+
+       "Y:\EXPERIMENT-FISHTANK\03 - Tomography Algorithm Development\01 - Raytracing\10 - Gitlab\Glowbox_Tomography\GlowBox_R00.vcxproj" (Build target) (1) ->
+       (ClCompile target) -> 
+         Y:\EXPERIMENT-FISHTANK\03 - Tomography Algorithm Development\01 - Raytracing\10 - Gitlab\Glowbox_Tomography\Tomography_R03.cpp(326,16): warning C4477: 'printf' : format string '%d' requires an argument of type 'int', but variadic argument 2 has type 'unsigned __int64'
+         Y:\EXPERIMENT-FISHTANK\03 - Tomography Algorithm Development\01 - Raytracing\10 - Gitlab\Glowbox_Tomography\Tomography_R03.cpp(385,51): warning C4267: '=': conversion from 'size_t' to 'int', possible loss of data
+         Y:\EXPERIMENT-FISHTANK\03 - Tomography Algorithm Development\01 - Raytracing\10 - Gitlab\Glowbox_Tomography\Tomography_R03.cpp(386,51): warning C4267: '=': conversion from 'size_t' to 'int', possible loss of data
+         Y:\EXPERIMENT-FISHTANK\03 - Tomography Algorithm Development\01 - Raytracing\10 - Gitlab\Glowbox_Tomography\Tomography_R03.cpp(769,28): warning C4477: 'printf' : format string '%d' requires an argument of type 'int', but variadic argument 3 has type 'unsigned __int64'
+         Y:\EXPERIMENT-FISHTANK\03 - Tomography Algorithm Development\01 - Raytracing\10 - Gitlab\Glowbox_Tomography\Tomography_R03.cpp(1219,83): warning C4244: '=': conversion from 'double' to 'float', possible loss of data
+         Y:\EXPERIMENT-FISHTANK\03 - Tomography Algorithm Development\01 - Raytracing\10 - Gitlab\Glowbox_Tomography\Tomography_R03.cpp(1224,82): warning C4244: '=': conversion from 'double' to 'float', possible loss of data
+         Y:\EXPERIMENT-FISHTANK\03 - Tomography Algorithm Development\01 - Raytracing\10 - Gitlab\Glowbox_Tomography\Tomography_R03.cpp(1229,82): warning C4244: '=': conversion from 'double' to 'float', possible loss of data
+         Y:\EXPERIMENT-FISHTANK\03 - Tomography Algorithm Development\01 - Raytracing\10 - Gitlab\Glowbox_Tomography\Tomography_R03.cpp(1432,51): warning C4244: '=': conversion from 'double' to 'float', possible loss of data
+         Y:\EXPERIMENT-FISHTANK\03 - Tomography Algorithm Development\01 - Raytracing\10 - Gitlab\Glowbox_Tomography\Tomography_R03.cpp(1433,45): warning C4244: '=': conversion from 'double' to 'float', possible loss of data
+         Y:\EXPERIMENT-FISHTANK\03 - Tomography Algorithm Development\01 - Raytracing\10 - Gitlab\Glowbox_Tomography\Tomography_R03.cpp(1434,45): warning C4244: '=': conversion from 'double' to 'float', possible loss of data
+         Y:\EXPERIMENT-FISHTANK\03 - Tomography Algorithm Development\01 - Raytracing\10 - Gitlab\Glowbox_Tomography\Tomography_R03.cpp(1435,39): warning C4244: '=': conversion from 'double' to 'float', possible loss of data
+         Y:\EXPERIMENT-FISHTANK\03 - Tomography Algorithm Development\01 - Raytracing\10 - Gitlab\Glowbox_Tomography\Tomography_R03.cpp(1436,45): warning C4244: '=': conversion from 'double' to 'float', possible loss of data
+         Y:\EXPERIMENT-FISHTANK\03 - Tomography Algorithm Development\01 - Raytracing\10 - Gitlab\Glowbox_Tomography\Tomography_R03.cpp(1437,39): warning C4244: '=': conversion from 'double' to 'float', possible loss of data
+         Y:\EXPERIMENT-FISHTANK\03 - Tomography Algorithm Development\01 - Raytracing\10 - Gitlab\Glowbox_Tomography\Tomography_R03.cpp(1438,39): warning C4244: '=': conversion from 'double' to 'float', possible loss of data
+         Y:\EXPERIMENT-FISHTANK\03 - Tomography Algorithm Development\01 - Raytracing\10 - Gitlab\Glowbox_Tomography\Tomography_R03.cpp(1439,33): warning C4244: '=': conversion from 'double' to 'float', possible loss of data
+         Y:\EXPERIMENT-FISHTANK\03 - Tomography Algorithm Development\01 - Raytracing\10 - Gitlab\Glowbox_Tomography\Tomography_R03.cpp(1483,35): warning C4267: 'initializing': conversion from 'size_t' to 'long', possible loss of data
+         Y:\EXPERIMENT-FISHTANK\03 - Tomography Algorithm Development\01 - Raytracing\10 - Gitlab\Glowbox_Tomography\Tomography_R03.cpp(1489,34): warning C4244: 'initializing': conversion from 'double' to 'float', possible loss of data
+         Y:\EXPERIMENT-FISHTANK\03 - Tomography Algorithm Development\01 - Raytracing\10 - Gitlab\Glowbox_Tomography\Tomography_R03.cpp(1495,32): warning C4244: 'initializing': conversion from 'unsigned __int64' to 'float', possible loss of data
+         Y:\EXPERIMENT-FISHTANK\03 - Tomography Algorithm Development\01 - Raytracing\10 - Gitlab\Glowbox_Tomography\Tomography_R03.cpp(1503,24): warning C4477: 'printf' : format string '%s' requires an argument of type 'char *', but variadic argument 2 has type 'std::string'
+         Y:\EXPERIMENT-FISHTANK\03 - Tomography Algorithm Development\01 - Raytracing\10 - Gitlab\Glowbox_Tomography\Tomography_R03.cpp(1503,24): warning C4477: 'printf' : format string '%d' requires an argument of type 'int', but variadic argument 5 has type 'unsigned __int64'
+         Y:\EXPERIMENT-FISHTANK\03 - Tomography Algorithm Development\01 - Raytracing\10 - Gitlab\Glowbox_Tomography\Tomography_R03.cpp(1561,53): warning C4244: '=': conversion from 'double' to 'float', possible loss of data
+         Y:\EXPERIMENT-FISHTANK\03 - Tomography Algorithm Development\01 - Raytracing\10 - Gitlab\Glowbox_Tomography\Tomography_R03.cpp(1562,53): warning C4244: '=': conversion from 'double' to 'float', possible loss of data
+         Y:\EXPERIMENT-FISHTANK\03 - Tomography Algorithm Development\01 - Raytracing\10 - Gitlab\Glowbox_Tomography\Tomography_R03.cpp(1563,53): warning C4244: '=': conversion from 'double' to 'float', possible loss of data
+         Y:\EXPERIMENT-FISHTANK\03 - Tomography Algorithm Development\01 - Raytracing\10 - Gitlab\Glowbox_Tomography\Tomography_R03.cpp(1565,54): warning C4244: '=': conversion from 'double' to 'float', possible loss of data
+         Y:\EXPERIMENT-FISHTANK\03 - Tomography Algorithm Development\01 - Raytracing\10 - Gitlab\Glowbox_Tomography\Tomography_R03.cpp(1566,54): warning C4244: '=': conversion from 'double' to 'float', possible loss of data
+         Y:\EXPERIMENT-FISHTANK\03 - Tomography Algorithm Development\01 - Raytracing\10 - Gitlab\Glowbox_Tomography\Tomography_R03.cpp(1567,54): warning C4244: '=': conversion from 'double' to 'float', possible loss of data
+         Y:\EXPERIMENT-FISHTANK\03 - Tomography Algorithm Development\01 - Raytracing\10 - Gitlab\Glowbox_Tomography\Tomography_R03.cpp(1579,65): warning C4244: '+=': conversion from 'double' to 'float', possible loss of data
+         Y:\EXPERIMENT-FISHTANK\03 - Tomography Algorithm Development\01 - Raytracing\10 - Gitlab\Glowbox_Tomography\Tomography_R03.cpp(1620,62): warning C4244: 'initializing': conversion from 'double' to 'float', possible loss of data
+         Y:\EXPERIMENT-FISHTANK\03 - Tomography Algorithm Development\01 - Raytracing\10 - Gitlab\Glowbox_Tomography\Tomography_R03.cpp(1641,63): warning C4244: '=': conversion from 'double' to 'float', possible loss of data
+         Y:\EXPERIMENT-FISHTANK\03 - Tomography Algorithm Development\01 - Raytracing\10 - Gitlab\Glowbox_Tomography\Tomography_R03.cpp(1642,63): warning C4244: '=': conversion from 'double' to 'float', possible loss of data
+         Y:\EXPERIMENT-FISHTANK\03 - Tomography Algorithm Development\01 - Raytracing\10 - Gitlab\Glowbox_Tomography\Tomography_R03.cpp(1643,63): warning C4244: '=': conversion from 'double' to 'float', possible loss of data
+         Y:\EXPERIMENT-FISHTANK\03 - Tomography Algorithm Development\01 - Raytracing\10 - Gitlab\Glowbox_Tomography\Tomography_R03.cpp(1680,37): warning C4244: 'initializing': conversion from 'double' to 'float', possible loss of data
+         Y:\EXPERIMENT-FISHTANK\03 - Tomography Algorithm Development\01 - Raytracing\10 - Gitlab\Glowbox_Tomography\Tomography_R03.cpp(1681,37): warning C4244: 'initializing': conversion from 'double' to 'float', possible loss of data
+         Y:\EXPERIMENT-FISHTANK\03 - Tomography Algorithm Development\01 - Raytracing\10 - Gitlab\Glowbox_Tomography\Tomography_R03.cpp(1690,65): warning C4244: '+=': conversion from 'double' to 'float', possible loss of data
+         Y:\EXPERIMENT-FISHTANK\03 - Tomography Algorithm Development\01 - Raytracing\10 - Gitlab\Glowbox_Tomography\Tomography_R03.cpp(1736,66): warning C4244: 'initializing': conversion from 'double' to 'float', possible loss of data
+         Y:\EXPERIMENT-FISHTANK\03 - Tomography Algorithm Development\01 - Raytracing\10 - Gitlab\Glowbox_Tomography\Tomography_R03.cpp(1800,13): warning C4849: OpenMP 'collapse' clause ignored in 'parallel for' directive
+         Y:\EXPERIMENT-FISHTANK\03 - Tomography Algorithm Development\01 - Raytracing\10 - Gitlab\Glowbox_Tomography\Tomography_R03.cpp(1907,12): warning C4477: 'printf' : format string '%d' requires an argument of type 'int', but variadic argument 1 has type 'unsigned __int64'
+
+    37 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:48.80
