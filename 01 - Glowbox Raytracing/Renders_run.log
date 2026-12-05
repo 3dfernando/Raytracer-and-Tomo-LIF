@@ -1,0 +1,212 @@
+==============Reading Input Parameter File...==============
+===line #6: Glowbox_CameraCount 1===
+Integer number of cameras: 1. 
+===line #7: RP_NumberOfThreadsPerSide 8===
+===line #8: RP_RaysTracedPerPixel 100===
+===line #9: RP_BoxDataFile ../01 - Original Glowbox Raytracing/00 - Ground Truth.vtk===
+===line #12: RP_OutputFileName Renders/Render_Camera_<Camera>_F<Frame>===
+===line #13: RP_SaveFloatImages 1===
+===line #14: RP_SavePreviewBMP 1===
+===line #15: RP_PreviewScale 0===
+===line #16: RP_RandomSeed 1337===
+===line #17: RP_TextureFiltering SOFTWARE===
+===line #18: RP_RefractionIntegrator EULER===
+===line #19: RP_TileSize 256===
+===line #20: RP_IORScale 0===
+===line #22: CP_ImageWidthPixels 0 1024===
+Cameras[0].ImageWidthPixels set.
+===line #23: CP_ImageHeightPixels 0 1024===
+Cameras[0].ImageHeightPixels set.
+===line #24: CP_sensorWidth 0 0.01===
+Cameras[0].sensorWidth set.
+===line #25: CP_sensorHeight 0 0.01===
+Cameras[0].sensorHeight set.
+===line #26: CP_lensFnumber 0 100===
+Cameras[0].lensFnumber set.
+===line #27: CP_lensZlocation 0 0.115===
+Cameras[0].lensZlocation set.
+===line #28: CP_lensFocalLength 0 0.105===
+Cameras[0].lensFocalLength set.
+===line #29: CP_cameraTarget 0 0.0 0.0 0.0===
+Cameras[0].cameraTarget set.
+===line #30: CP_cameraSensorPosition 0 0.61216 1.0603 0.5===
+Cameras[0].cameraSensorPosition set.
+===line #32: CP_ImageWidthPixels 1 1024===
+Error in line #32: Camera index cannot be greater than the number of cameras (1). Ignoring line. 
+===line #33: CP_ImageHeightPixels 1 1024===
+Error in line #33: Camera index cannot be greater than the number of cameras (1). Ignoring line. 
+===line #34: CP_sensorWidth 1 0.015===
+Error in line #34: Camera index cannot be greater than the number of cameras (1). Ignoring line. 
+===line #35: CP_sensorHeight 1 0.015===
+Error in line #35: Camera index cannot be greater than the number of cameras (1). Ignoring line. 
+===line #36: CP_lensFnumber 1 100===
+Error in line #36: Camera index cannot be greater than the number of cameras (1). Ignoring line. 
+===line #37: CP_lensZlocation 1 0.115===
+Error in line #37: Camera index cannot be greater than the number of cameras (1). Ignoring line. 
+===line #38: CP_lensFocalLength 1 0.105===
+Error in line #38: Camera index cannot be greater than the number of cameras (1). Ignoring line. 
+===line #39: CP_cameraTarget 1 0.0 0.0 0.0===
+Error in line #39: Camera index cannot be greater than the number of cameras (1). Ignoring line. 
+===line #40: CP_cameraSensorPosition 1 -0.9905 0.7196 0.5===
+Error in line #40: Camera index cannot be greater than the number of cameras (1). Ignoring line. 
+===line #42: CP_ImageWidthPixels 2 1024===
+Error in line #42: Camera index cannot be greater than the number of cameras (1). Ignoring line. 
+===line #43: CP_ImageHeightPixels 2 1024===
+Error in line #43: Camera index cannot be greater than the number of cameras (1). Ignoring line. 
+===line #44: CP_sensorWidth 2 0.015===
+Error in line #44: Camera index cannot be greater than the number of cameras (1). Ignoring line. 
+===line #45: CP_sensorHeight 2 0.015===
+Error in line #45: Camera index cannot be greater than the number of cameras (1). Ignoring line. 
+===line #46: CP_lensFnumber 2 100===
+Error in line #46: Camera index cannot be greater than the number of cameras (1). Ignoring line. 
+===line #47: CP_lensZlocation 2 0.115===
+Error in line #47: Camera index cannot be greater than the number of cameras (1). Ignoring line. 
+===line #48: CP_lensFocalLength 2 0.105===
+Error in line #48: Camera index cannot be greater than the number of cameras (1). Ignoring line. 
+===line #49: CP_cameraTarget 2 0.0 0.0 0.0===
+Error in line #49: Camera index cannot be greater than the number of cameras (1). Ignoring line. 
+===line #50: CP_cameraSensorPosition 2 -0.9905 -0.7196 0.5===
+Error in line #50: Camera index cannot be greater than the number of cameras (1). Ignoring line. 
+===line #52: CP_ImageWidthPixels 3 1024===
+Error in line #52: Camera index cannot be greater than the number of cameras (1). Ignoring line. 
+===line #53: CP_ImageHeightPixels 3 1024===
+Error in line #53: Camera index cannot be greater than the number of cameras (1). Ignoring line. 
+===line #54: CP_sensorWidth 3 0.015===
+Error in line #54: Camera index cannot be greater than the number of cameras (1). Ignoring line. 
+===line #55: CP_sensorHeight 3 0.015===
+Error in line #55: Camera index cannot be greater than the number of cameras (1). Ignoring line. 
+===line #56: CP_lensFnumber 3 100===
+Error in line #56: Camera index cannot be greater than the number of cameras (1). Ignoring line. 
+===line #57: CP_lensZlocation 3 0.115===
+Error in line #57: Camera index cannot be greater than the number of cameras (1). Ignoring line. 
+===line #58: CP_lensFocalLength 3 0.105===
+Error in line #58: Camera index cannot be greater than the number of cameras (1). Ignoring line. 
+===line #59: CP_cameraTarget 3 0.0 0.0 0.0===
+Error in line #59: Camera index cannot be greater than the number of cameras (1). Ignoring line. 
+===line #60: CP_cameraSensorPosition 3 0.3783 -1.1644 0.5===
+Error in line #60: Camera index cannot be greater than the number of cameras (1). Ignoring line. 
+===line #62: CP_ImageWidthPixels 4 1024===
+Error in line #62: Camera index cannot be greater than the number of cameras (1). Ignoring line. 
+===line #63: CP_ImageHeightPixels 4 1024===
+Error in line #63: Camera index cannot be greater than the number of cameras (1). Ignoring line. 
+===line #64: CP_sensorWidth 4 0.015===
+Error in line #64: Camera index cannot be greater than the number of cameras (1). Ignoring line. 
+===line #65: CP_sensorHeight 4 0.015===
+Error in line #65: Camera index cannot be greater than the number of cameras (1). Ignoring line. 
+===line #66: CP_lensFnumber 4 100===
+Error in line #66: Camera index cannot be greater than the number of cameras (1). Ignoring line. 
+===line #67: CP_lensZlocation 4 0.115===
+Error in line #67: Camera index cannot be greater than the number of cameras (1). Ignoring line. 
+===line #68: CP_lensFocalLength 4 0.105===
+Error in line #68: Camera index cannot be greater than the number of cameras (1). Ignoring line. 
+===line #69: CP_cameraTarget 4 0.0 0.0 0.0===
+Error in line #69: Camera index cannot be greater than the number of cameras (1). Ignoring line. 
+===line #70: CP_cameraSensorPosition 4 1.2243 0 0.5===
+Error in line #70: Camera index cannot be greater than the number of cameras (1). Ignoring line. 
+===line #72: CP_ImageWidthPixels 5 1024===
+Error in line #72: Camera index cannot be greater than the number of cameras (1). Ignoring line. 
+===line #73: CP_ImageHeightPixels 5 1024===
+Error in line #73: Camera index cannot be greater than the number of cameras (1). Ignoring line. 
+===line #74: CP_sensorWidth 5 0.015===
+Error in line #74: Camera index cannot be greater than the number of cameras (1). Ignoring line. 
+===line #75: CP_sensorHeight 5 0.015===
+Error in line #75: Camera index cannot be greater than the number of cameras (1). Ignoring line. 
+===line #76: CP_lensFnumber 5 100===
+Error in line #76: Camera index cannot be greater than the number of cameras (1). Ignoring line. 
+===line #77: CP_lensZlocation 5 0.115===
+Error in line #77: Camera index cannot be greater than the number of cameras (1). Ignoring line. 
+===line #78: CP_lensFocalLength 5 0.105===
+Error in line #78: Camera index cannot be greater than the number of cameras (1). Ignoring line. 
+===line #79: CP_cameraTarget 5 0.0 0.0 0.0===
+Error in line #79: Camera index cannot be greater than the number of cameras (1). Ignoring line. 
+===line #80: CP_cameraSensorPosition 5 -0.9078 0.6595 -0.7===
+Error in line #80: Camera index cannot be greater than the number of cameras (1). Ignoring line. 
+===line #82: CP_ImageWidthPixels 6 1024===
+Error in line #82: Camera index cannot be greater than the number of cameras (1). Ignoring line. 
+===line #83: CP_ImageHeightPixels 6 1024===
+Error in line #83: Camera index cannot be greater than the number of cameras (1). Ignoring line. 
+===line #84: CP_sensorWidth 6 0.015===
+Error in line #84: Camera index cannot be greater than the number of cameras (1). Ignoring line. 
+===line #85: CP_sensorHeight 6 0.015===
+Error in line #85: Camera index cannot be greater than the number of cameras (1). Ignoring line. 
+===line #86: CP_lensFnumber 6 100===
+Error in line #86: Camera index cannot be greater than the number of cameras (1). Ignoring line. 
+===line #87: CP_lensZlocation 6 0.115===
+Error in line #87: Camera index cannot be greater than the number of cameras (1). Ignoring line. 
+===line #88: CP_lensFocalLength 6 0.105===
+Error in line #88: Camera index cannot be greater than the number of cameras (1). Ignoring line. 
+===line #89: CP_cameraTarget 6 0.0 0.0 0.0===
+Error in line #89: Camera index cannot be greater than the number of cameras (1). Ignoring line. 
+===line #90: CP_cameraSensorPosition 6 -0.9078 -0.6595 -0.7===
+Error in line #90: Camera index cannot be greater than the number of cameras (1). Ignoring line. 
+===line #92: CP_ImageWidthPixels 7 1024===
+Error in line #92: Camera index cannot be greater than the number of cameras (1). Ignoring line. 
+===line #93: CP_ImageHeightPixels 7 1024===
+Error in line #93: Camera index cannot be greater than the number of cameras (1). Ignoring line. 
+===line #94: CP_sensorWidth 7 0.015===
+Error in line #94: Camera index cannot be greater than the number of cameras (1). Ignoring line. 
+===line #95: CP_sensorHeight 7 0.015===
+Error in line #95: Camera index cannot be greater than the number of cameras (1). Ignoring line. 
+===line #96: CP_lensFnumber 7 100===
+Error in line #96: Camera index cannot be greater than the number of cameras (1). Ignoring line. 
+===line #97: CP_lensZlocation 7 0.115===
+Error in line #97: Camera index cannot be greater than the number of cameras (1). Ignoring line. 
+===line #98: CP_lensFocalLength 7 0.105===
+Error in line #98: Camera index cannot be greater than the number of cameras (1). Ignoring line. 
+===line #99: CP_cameraTarget 7 0.0 0.0 0.0===
+Error in line #99: Camera index cannot be greater than the number of cameras (1). Ignoring line. 
+===line #100: CP_cameraSensorPosition 7 0.3467 -1.0671 -0.7===
+Error in line #100: Camera index cannot be greater than the number of cameras (1). Ignoring line. 
+===line #102: CP_ImageWidthPixels 8 1024===
+Error in line #102: Camera index cannot be greater than the number of cameras (1). Ignoring line. 
+===line #103: CP_ImageHeightPixels 8 1024===
+Error in line #103: Camera index cannot be greater than the number of cameras (1). Ignoring line. 
+===line #104: CP_sensorWidth 8 0.015===
+Error in line #104: Camera index cannot be greater than the number of cameras (1). Ignoring line. 
+===line #105: CP_sensorHeight 8 0.015===
+Error in line #105: Camera index cannot be greater than the number of cameras (1). Ignoring line. 
+===line #106: CP_lensFnumber 8 100===
+Error in line #106: Camera index cannot be greater than the number of cameras (1). Ignoring line. 
+===line #107: CP_lensZlocation 8 0.115===
+Error in line #107: Camera index cannot be greater than the number of cameras (1). Ignoring line. 
+===line #108: CP_lensFocalLength 8 0.105===
+Error in line #108: Camera index cannot be greater than the number of cameras (1). Ignoring line. 
+===line #109: CP_cameraTarget 8 0.0 0.0 0.0===
+Error in line #109: Camera index cannot be greater than the number of cameras (1). Ignoring line. 
+===line #110: CP_cameraSensorPosition 8 1.1221 0 -0.7===
+Error in line #110: Camera index cannot be greater than the number of cameras (1). Ignoring line. 
+===line #112: CP_ImageWidthPixels 9 1024===
+Error in line #112: Camera index cannot be greater than the number of cameras (1). Ignoring line. 
+===line #113: CP_ImageHeightPixels 9 1024===
+Error in line #113: Camera index cannot be greater than the number of cameras (1). Ignoring line. 
+===line #114: CP_sensorWidth 9 0.015===
+Error in line #114: Camera index cannot be greater than the number of cameras (1). Ignoring line. 
+===line #115: CP_sensorHeight 9 0.015===
+Error in line #115: Camera index cannot be greater than the number of cameras (1). Ignoring line. 
+===line #116: CP_lensFnumber 9 100===
+Error in line #116: Camera index cannot be greater than the number of cameras (1). Ignoring line. 
+===line #117: CP_lensZlocation 9 0.115===
+Error in line #117: Camera index cannot be greater than the number of cameras (1). Ignoring line. 
+===line #118: CP_lensFocalLength 9 0.105===
+Error in line #118: Camera index cannot be greater than the number of cameras (1). Ignoring line. 
+===line #119: CP_cameraTarget 9 0.0 0.0 0.0===
+Error in line #119: Camera index cannot be greater than the number of cameras (1). Ignoring line. 
+===line #120: CP_cameraSensorPosition 9 0.3467 1.0671 -0.7===
+Error in line #120: Camera index cannot be greater than the number of cameras (1). Ignoring line. 
+IOR_Scale_List = 0.000000 
+No pattern <frame> found, so using the full file name below as the VTK file:
+ ../01 - Original Glowbox Raytracing/00 - Ground Truth.vtk
+==============Reading Box Data File '../01 - Original Glowbox Raytracing/00 - Ground Truth.vtk'...==============
+Grid dimensions: 256 x 256 x 256.
+Reading field 'EMISSION'...
+File Reading Time: 0.171000 s
+Box size taken from VTK coordinates: [0.1, 0.1, 0.1] m
+Box centre taken from VTK coordinates: [0, 0, 0] m
+Camera geometry written to Renders\Render_CameraGeometry.txt
+Total Number of Cameras: 1
+=============Rendering Camera 0, IOR 1.0000 =============
+Raytracer - GPU time: 14373.7 ms; max intensity 0.077227
+Saved Renders/Render_Camera_0_F0 (.pfm/.bmp)
+====================================================
+GPU memory free after frame 0: 5120.0 MB of 6143.5 MB
+Done!

@@ -1,0 +1,4 @@
+#Frame 0 from ../01 - Original Glowbox Raytracing/00 - Ground Truth.vtk
+#Pixel values in the PFM files are the mean emission line integral (emission units x meters).
+PreviewScale 0.0772270039   #BMP value = round(255 * I / PreviewScale), clipped to 0..255
+Renders/Render_Camera_0_F0 max 0.0772270039

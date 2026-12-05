@@ -1,0 +1,20 @@
+#Glowbox camera geometry (CUDA_Raytracer_R18). Units: meters. World ray for a pixel through lens point (lx,ly):
+#  sensor point s=((px+0.5)/W-0.5)*sensorWidth, ((py+0.5)/H-0.5)*sensorHeight ; lens centre C = SensorPos - R*[0,0,lensZ]
+#  R columns: camera x, camera y, unit vector target->sensor. Image (px,py) = (column,row), row 0 is the first row of the image file.
+#Box size 0.10000000000000001 0.10000000000000001 0.10000000000000001 centre 0 0 0
+Camera 0
+  ImageWidthPixels 1024
+  ImageHeightPixels 1024
+  sensorWidth 0.01
+  sensorHeight 0.01
+  lensFnumber 100
+  lensZlocation 0.115
+  lensFocalLength 0.105
+  cameraTarget 0 0 0
+  cameraSensorPosition 0.61216000000000004 1.0603 0.5
+  R0 0.84452048774833433 -0.26930039016015606 0.4628849161864137
+  R1 -0.26930039016015606 0.53355462021887501 0.80174607395526398
+  R2 -0.4628849161864137 -0.80174607395526398 0.37807510796720928
+  lensCentre 0.55892823463856245 0.96809920149514461 0.45652136258377096
+  focusDistanceFromLens 1.2074999999999994
+  pinholeFocalLengthPixels 11776 11776

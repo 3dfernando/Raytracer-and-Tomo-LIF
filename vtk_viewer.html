@@ -1,0 +1,860 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VTK Volume Viewer</title>
+<!--
+  Self-contained viewer for legacy VTK volumes (as written by CUDA_Raytracer_R18, Tomography R03/R04, ParaView, ...).
+  No external libraries; needs a browser with WebGL2 (Chrome, Edge, Firefox, Safari 15+). Open the file directly.
+  Supported: BINARY (big-endian) or ASCII; DATASET RECTILINEAR_GRID or STRUCTURED_POINTS; POINT_DATA or CELL_DATA;
+  SCALARS (first component) and FIELD arrays; float, double and integer types.
+-->
+<style>
+:root {
+  --bg: #111316; --panel: #1a1d22; --panel2: #22262c; --line: #30353d; --text: #d9dde3; --muted: #8b939e;
+  --accent: #5aa9ff; --x: #ff5a5a; --y: #4fd36b; --z: #5a8bff;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+  font: 13px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+#app { display: grid; grid-template-columns: 290px 1fr; height: 100vh; }
+#side { background: var(--panel); border-right: 1px solid var(--line); overflow-y: auto; padding: 12px 14px 24px; }
+#side h1 { font-size: 15px; margin: 0 0 10px; font-weight: 600; letter-spacing: .2px; }
+.sec { border-top: 1px solid var(--line); padding: 10px 0 4px; }
+.sec h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .8px; color: var(--muted); margin: 0 0 8px; font-weight: 600; }
+.row { display: flex; align-items: center; gap: 8px; margin: 5px 0; }
+.row label { flex: 0 0 64px; color: var(--muted); }
+.row input[type=range] { flex: 1; min-width: 0; accent-color: var(--accent); }
+.row .val { flex: 0 0 74px; text-align: right; font-variant-numeric: tabular-nums; color: var(--text); font-size: 12px; }
+select, input[type=number], button { background: var(--panel2); color: var(--text); border: 1px solid var(--line);
+  border-radius: 5px; padding: 4px 6px; font: inherit; }
+input[type=number] { width: 100%; min-width: 0; }
+button { cursor: pointer; }
+button:hover { border-color: var(--accent); }
+select { flex: 1; min-width: 0; }
+.btns { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+#drop { border: 1.5px dashed var(--line); border-radius: 8px; padding: 14px 10px; text-align: center; color: var(--muted);
+  cursor: pointer; }
+#drop:hover, body.dragging #drop { border-color: var(--accent); color: var(--text); }
+#info { font-size: 12px; color: var(--muted); white-space: pre-wrap; margin-top: 8px; font-variant-numeric: tabular-nums; }
+#cbar { width: 100%; height: 12px; border-radius: 3px; display: block; margin-top: 6px; }
+.cbl { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.chk { display: flex; gap: 12px; flex-wrap: wrap; margin: 5px 0; }
+.chk label { display: flex; gap: 4px; align-items: center; cursor: pointer; }
+.ax-x { color: var(--x); } .ax-y { color: var(--y); } .ax-z { color: var(--z); }
+#main { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 6px; padding: 6px; min-width: 0; min-height: 0; }
+.view { position: relative; background: #000; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; min-width: 0; min-height: 0; }
+.view canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.tag { position: absolute; left: 8px; top: 6px; font-size: 12px; font-weight: 600; pointer-events: none;
+  text-shadow: 0 1px 2px #000; }
+.read { position: absolute; left: 8px; bottom: 6px; font-size: 11.5px; color: #cfd5dc; pointer-events: none;
+  text-shadow: 0 1px 2px #000; font-variant-numeric: tabular-nums; }
+.vbtn { position: absolute; top: 4px; display: flex; gap: 4px; z-index: 2; right: 6px; }
+.vbtn button { background: rgba(20,24,30,.7); color: #cfd5dc; border: 1px solid var(--line); border-radius: 4px;
+  font-size: 13px; line-height: 1; padding: 3px 6px; cursor: pointer; }
+.vbtn button:hover { background: rgba(60,70,85,.9); color: #fff; }
+#main.max { grid-template-columns: 1fr; grid-template-rows: 1fr; }
+#main.max .view:not(.maxed) { display: none; }
+.view:fullscreen { border: none; border-radius: 0; }
+#v3d canvas { cursor: grab; }
+#v3d canvas:active { cursor: grabbing; }
+#empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--muted);
+  pointer-events: none; text-align: center; padding: 20px; }
+#busy { position: fixed; inset: 0; background: rgba(0,0,0,.55); display: none; align-items: center; justify-content: center;
+  font-size: 15px; z-index: 10; }
+@media (max-width: 800px) {
+  #app { grid-template-columns: 1fr; height: auto; }
+  #side { border-right: 0; border-bottom: 1px solid var(--line); }
+  #main { grid-template-columns: 1fr; grid-template-rows: repeat(4, 80vw); }
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="side">
+    <h1>VTK Volume Viewer</h1>
+    <div id="drop">Drop .vtk file(s) here or <u>click to open</u><br><span style="font-size:11.5px">several files = time series</span></div>
+    <div class="btns"><button id="opendir">Open folder (time series)</button><button id="demo">Load demo (analytic helix)</button></div>
+    <input type="file" id="file" accept=".vtk" multiple hidden>
+    <input type="file" id="dir" webkitdirectory multiple hidden>
+    <div id="info"></div>
+
+    <div class="sec" id="tsec" style="display:none">
+      <h2>Time series</h2>
+      <div class="row"><label>Frame</label><input type="range" id="tf" min="0" max="0" value="0"><span class="val" id="tfv"></span></div>
+      <div class="btns"><button id="tprev">◀ Prev</button><button id="tplay">▶ Play</button><button id="tnext">Next ▶</button></div>
+      <div class="row"><label>Max fps</label><input type="range" id="tfps" min="1" max="30" value="10"><span class="val" id="tfpsv"></span></div>
+      <div class="chk">
+        <label><input type="checkbox" id="tlock" checked>Keep colour range</label>
+        <label><input type="checkbox" id="tloop" checked>Loop</label>
+      </div>
+      <div style="color:var(--muted);font-size:11.5px">← / → step frames, space plays. Frames are read from disk one at a time (the next one is preloaded while playing).</div>
+      <div id="tstat" style="color:var(--accent);font-size:11.5px;min-height:15px"></div>
+    </div>
+
+    <div class="sec">
+      <h2>Data &amp; colour</h2>
+      <div class="row"><label>Field</label><select id="field"></select></div>
+      <div class="row"><label>Colormap</label><select id="cmap">
+        <option>inferno</option><option>viridis</option><option>gray</option><option>coolwarm</option><option>hot</option></select></div>
+      <div class="row"><label>Min</label><input type="number" id="wmin" step="any"></div>
+      <div class="row"><label>Max</label><input type="number" id="wmax" step="any"></div>
+      <div class="btns"><button id="wfull">Full range</button><button id="wauto">Auto (0.1–99.9 %)</button></div>
+      <canvas id="cbar" width="256" height="1"></canvas>
+      <div class="cbl"><span id="cbmin">–</span><span id="cbmax">–</span></div>
+    </div>
+
+    <div class="sec">
+      <h2>3D view</h2>
+      <div class="row"><label>Mode</label><select id="mode">
+        <option value="0">Maximum intensity (MIP)</option>
+        <option value="1">Emission–absorption</option>
+        <option value="2">Isosurface</option>
+        <option value="3">Slice planes only</option></select></div>
+      <div class="row" id="rowDens"><label>Opacity</label><input type="range" id="dens" min="0" max="100" value="45"><span class="val" id="densv"></span></div>
+      <div class="row" id="rowIso"><label>Iso level</label><input type="range" id="iso" min="0" max="1000" value="400"><span class="val" id="isov"></span></div>
+      <div class="row"><label>Quality</label><input type="range" id="steps" min="64" max="1536" step="32" value="512"><span class="val" id="stepsv"></span></div>
+      <div class="chk">
+        <label><input type="checkbox" id="showBox" checked>Box</label>
+        <label><input type="checkbox" id="showAxes" checked>Axes</label>
+        <label><input type="checkbox" id="smooth2d">Smooth slices</label>
+      </div>
+      <div class="chk">Planes in 3D:
+        <label class="ax-x"><input type="checkbox" id="px">X</label>
+        <label class="ax-y"><input type="checkbox" id="py">Y</label>
+        <label class="ax-z"><input type="checkbox" id="pz" checked>Z</label>
+      </div>
+      <div class="btns">
+        <button data-view="iso">Reset</button><button data-view="x">+X</button><button data-view="y">+Y</button>
+        <button data-view="z">+Z (top)</button><button id="shot">Save PNG</button>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h2>Slices</h2>
+      <div class="row"><label class="ax-x">X</label><input type="range" id="sx" min="0" max="0" value="0"><span class="val" id="sxv"></span></div>
+      <div class="row"><label class="ax-y">Y</label><input type="range" id="sy" min="0" max="0" value="0"><span class="val" id="syv"></span></div>
+      <div class="row"><label class="ax-z">Z</label><input type="range" id="sz" min="0" max="0" value="0"><span class="val" id="szv"></span></div>
+      <div class="btns"><button id="scentre">Centre slices</button><button id="sfollow">Slices at maximum</button></div>
+      <div style="color:var(--muted);font-size:11.5px">Click or drag in a slice view to move the other two slices; mouse wheel steps the slice.</div>
+    </div>
+
+    <div class="sec">
+      <h2>Clip box (3D)</h2>
+      <div class="row"><label class="ax-x">X from</label><input type="range" id="cx0" min="0" max="1000" value="0"><input type="range" id="cx1" min="0" max="1000" value="1000"></div>
+      <div class="row"><label class="ax-y">Y from</label><input type="range" id="cy0" min="0" max="1000" value="0"><input type="range" id="cy1" min="0" max="1000" value="1000"></div>
+      <div class="row"><label class="ax-z">Z from</label><input type="range" id="cz0" min="0" max="1000" value="0"><input type="range" id="cz1" min="0" max="1000" value="1000"></div>
+      <div class="btns"><button id="creset">Reset clip</button><button id="cslice">Cut at slices (keep +)</button></div>
+    </div>
+  </aside>
+
+  <main id="main">
+    <div class="view" id="v3d"><canvas id="gl"></canvas><div class="tag">3D</div><div class="read" id="r3d">drag: rotate · wheel: zoom · right-drag: pan</div>
+      <div id="empty">Open a VTK volume (legacy format, BINARY or ASCII)</div></div>
+    <div class="view" id="vz"><canvas></canvas><div class="tag ax-z">Z slice (x–y)</div><div class="read"></div></div>
+    <div class="view" id="vy"><canvas></canvas><div class="tag ax-y">Y slice (x–z)</div><div class="read"></div></div>
+    <div class="view" id="vx"><canvas></canvas><div class="tag ax-x">X slice (y–z)</div><div class="read"></div></div>
+  </main>
+</div>
+<div id="busy">Loading…</div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+
+// ------------------------------------------------------------------------------------------- VTK parser
+function parseVTK(buf) {
+  const u8 = new Uint8Array(buf), dv = new DataView(buf), dec = new TextDecoder('latin1');
+  let pos = 0;
+  const line = () => {
+    if (pos >= u8.length) return null;
+    const s = pos; while (pos < u8.length && u8[pos] !== 10) pos++;
+    const str = dec.decode(u8.subarray(s, pos)); pos++;
+    return str.replace(/\r$/, '');
+  };
+  const nextTokens = () => { let l; while ((l = line()) !== null) { const t = l.trim(); if (t) return t.split(/\s+/); } return null; };
+  const head = line(); if (!head || !/vtk/i.test(head)) throw new Error('Not a legacy VTK file (first line: ' + head + ')');
+  const title = line();
+  const fmt = (line() || '').trim().toUpperCase();
+  const binary = fmt === 'BINARY'; if (!binary && fmt !== 'ASCII') throw new Error('Unknown format line: ' + fmt);
+  const sizes = { float: 4, double: 8, int: 4, unsigned_int: 4, short: 2, unsigned_short: 2, char: 1, unsigned_char: 1,
+    long: 8, unsigned_long: 8, vtktypeint64: 8, vtktypeuint64: 8, bit: 1 };
+  let asciiQueue = [];
+  function readArray(n, type) {
+    type = type.toLowerCase();
+    const out = new Float32Array(n);
+    if (binary) {
+      const sz = sizes[type]; if (!sz) throw new Error('Unsupported data type ' + type);
+      if (pos + n * sz > u8.length) throw new Error('File truncated while reading ' + n + ' ' + type + ' values');
+      const get = { float: o => dv.getFloat32(o, false), double: o => dv.getFloat64(o, false), int: o => dv.getInt32(o, false),
+        unsigned_int: o => dv.getUint32(o, false), short: o => dv.getInt16(o, false), unsigned_short: o => dv.getUint16(o, false),
+        char: o => dv.getInt8(o), unsigned_char: o => dv.getUint8(o), bit: o => dv.getUint8(o),
+        long: o => Number(dv.getBigInt64(o, false)), vtktypeint64: o => Number(dv.getBigInt64(o, false)),
+        unsigned_long: o => Number(dv.getBigUint64(o, false)), vtktypeuint64: o => Number(dv.getBigUint64(o, false)) }[type];
+      if (type === 'float') { for (let i = 0, o = pos; i < n; i++, o += 4) out[i] = dv.getFloat32(o, false); }
+      else for (let i = 0, o = pos; i < n; i++, o += sz) out[i] = get(o);
+      pos += n * sz;
+    } else {
+      let i = 0;
+      while (i < n) {
+        if (!asciiQueue.length) { const l = line(); if (l === null) throw new Error('File truncated (ASCII data)'); asciiQueue = l.trim().split(/\s+/).filter(Boolean); continue; }
+        out[i++] = parseFloat(asciiQueue.shift());
+      }
+    }
+    return out;
+  }
+  const V = { title, dims: null, coords: [null, null, null], origin: null, spacing: null, fields: {}, location: 'POINT_DATA', dataset: '' };
+  let nData = 0, t;
+  while ((t = nextTokens()) !== null) {
+    const k = t[0].toUpperCase();
+    if (k === 'DATASET') V.dataset = (t[1] || '').toUpperCase();
+    else if (k === 'DIMENSIONS') V.dims = t.slice(1, 4).map(Number);
+    else if (/^[XYZ]_COORDINATES$/.test(k)) V.coords['XYZ'.indexOf(k[0])] = Array.from(readArray(+t[1], t[2] || 'float'));
+    else if (k === 'ORIGIN') V.origin = t.slice(1, 4).map(Number);
+    else if (k === 'SPACING' || k === 'ASPECT_RATIO') V.spacing = t.slice(1, 4).map(Number);
+    else if (k === 'POINT_DATA' || k === 'CELL_DATA') { V.location = k; nData = +t[1]; }
+    else if (k === 'SCALARS') {
+      const name = t[1], type = t[2] || 'float', nc = +(t[3] || 1);
+      const save = pos; const l = nextTokens();
+      if (!(l && l[0].toUpperCase() === 'LOOKUP_TABLE')) { pos = save; }
+      const a = readArray(nData * nc, type);
+      if (nc === 1) V.fields[name] = a; else { const b = new Float32Array(nData); for (let i = 0; i < nData; i++) b[i] = a[i * nc]; V.fields[name + ' [0]'] = b; }
+    } else if (k === 'FIELD') {
+      const na = +t[2];
+      for (let q = 0; q < na; q++) {
+        const h = nextTokens(); const name = h[0], nc = +h[1], nt = +h[2], type = h[3];
+        const a = readArray(nc * nt, type);
+        if (nt === nData) { if (nc === 1) V.fields[name] = a; else { const b = new Float32Array(nt); for (let i = 0; i < nt; i++) b[i] = a[i * nc]; V.fields[name + ' [0]'] = b; } }
+      }
+    } else if (k === 'VECTORS' || k === 'NORMALS') {
+      const a = readArray(nData * 3, t[2] || 'float'); const b = new Float32Array(nData);
+      for (let i = 0; i < nData; i++) b[i] = Math.hypot(a[3 * i], a[3 * i + 1], a[3 * i + 2]);
+      V.fields[t[1] + ' |v|'] = b;
+    } else if (k === 'LOOKUP_TABLE' && t.length >= 3) { readArray(+t[2] * 4, binary ? 'unsigned_char' : 'float'); }
+    else if (k === 'METADATA' || k === 'INFORMATION' || k === 'NAME' || k === 'DATA') { /* ignore metadata blocks */ }
+    else console.warn('VTK: ignoring line starting with', t[0]);
+  }
+  if (!V.dims) throw new Error('No DIMENSIONS line');
+  if (V.dataset !== 'RECTILINEAR_GRID' && V.dataset !== 'STRUCTURED_POINTS' && V.dataset !== 'STRUCTURED_GRID')
+    throw new Error('Unsupported DATASET ' + V.dataset);
+  // node coordinates per axis
+  for (let a = 0; a < 3; a++) if (!V.coords[a]) {
+    const o = V.origin ? V.origin[a] : 0, s = V.spacing ? V.spacing[a] : 1;
+    V.coords[a] = Array.from({ length: V.dims[a] }, (_, i) => o + i * s);
+  }
+  if (V.location === 'CELL_DATA') { // data on cells: n-1 values per axis, located at cell midpoints
+    for (let a = 0; a < 3; a++) { const c = V.coords[a]; if (c.length > 1) V.coords[a] = c.slice(0, -1).map((v, i) => 0.5 * (v + c[i + 1])); }
+    V.dims = V.dims.map(d => Math.max(1, d - 1));
+  }
+  const n = V.dims[0] * V.dims[1] * V.dims[2];
+  for (const f in V.fields) if (V.fields[f].length !== n) { console.warn('Field', f, 'has', V.fields[f].length, 'values, expected', n); delete V.fields[f]; }
+  if (!Object.keys(V.fields).length) throw new Error('No scalar field with ' + n + ' values found');
+  return V;
+}
+
+// ------------------------------------------------------------------------------------------- colormaps
+const CMAPS = {
+  inferno: [[0,0,4],[40,11,84],[101,21,110],[159,42,99],[212,72,66],[245,125,21],[250,193,39],[252,255,164]],
+  viridis: [[68,1,84],[70,50,127],[54,92,141],[39,127,142],[31,161,135],[74,194,109],[159,218,58],[253,231,37]],
+  gray: [[0,0,0],[255,255,255]],
+  coolwarm: [[59,76,192],[144,178,254],[221,221,221],[245,156,125],[180,4,38]],
+  hot: [[10,0,0],[180,0,0],[255,110,0],[255,220,40],[255,255,255]],
+};
+function makeLUT(name) {
+  const P = CMAPS[name], lut = new Uint8Array(256 * 4);
+  for (let i = 0; i < 256; i++) {
+    const x = i / 255 * (P.length - 1), k = Math.min(P.length - 2, Math.floor(x)), f = x - k;
+    for (let c = 0; c < 3; c++) lut[4 * i + c] = Math.round(P[k][c] + f * (P[k + 1][c] - P[k][c]));
+    lut[4 * i + 3] = 255;
+  }
+  return lut;
+}
+
+// ------------------------------------------------------------------------------------------- state
+const S = {
+  V: null, field: null, data: null, dmin: 0, dmax: 1, wmin: 0, wmax: 1, lut: makeLUT('inferno'),
+  slice: [0, 0, 0], clip: [[0, 1], [0, 1], [0, 1]], ext: [1, 1, 1], half: [1, 1, 1],
+  dir: [0, 0, 1], up: [0, 1, 0], dist: 6, target: [0, 0, 0], mode: 0,   // camera: unit eye direction (from target) and up vector
+};
+const fmt = v => { if (!isFinite(v)) return String(v); const a = Math.abs(v); return (a !== 0 && (a < 1e-3 || a >= 1e5)) ? v.toExponential(3) : (+v.toPrecision(4)).toString(); };
+const fmtLen = m => Math.abs(m) < 1 ? (m * 1000).toFixed(2) + ' mm' : m.toFixed(4) + ' m';
+
+// ------------------------------------------------------------------------------------------- WebGL
+const canvas = $('gl');
+const gl = canvas.getContext('webgl2', { preserveDrawingBuffer: true, antialias: true });
+if (!gl) { $('empty').textContent = 'This browser does not support WebGL2, so the 3D view is unavailable. The slice views still work.'; }
+const floatLinear = gl && gl.getExtension('OES_texture_float_linear');
+gl && gl.getExtension('EXT_color_buffer_float');
+
+const VS_QUAD = `#version 300 es
+in vec2 p; out vec2 ndc; void main(){ ndc = p; gl_Position = vec4(p, 0., 1.); }`;
+const FS_VOL = `#version 300 es
+precision highp float; precision highp sampler3D;
+in vec2 ndc; out vec4 outColor;
+uniform mat4 invVP; uniform sampler3D vol; uniform sampler2D cmap;
+uniform vec3 H; uniform vec3 clipLo; uniform vec3 clipHi; uniform vec3 slc; uniform ivec3 planes;
+uniform int mode; uniform float wmin; uniform float wmax; uniform float dens; uniform float iso; uniform int steps;
+uniform vec3 texel; uniform vec3 bg;
+float tn(float v){ return clamp((v - wmin) / max(wmax - wmin, 1e-12), 0., 1.); }
+vec3 cm(float v){ return texture(cmap, vec2(tn(v) * 0.996 + 0.002, .5)).rgb; }
+float sampleV(vec3 tc){ return texture(vol, tc).r; }
+bool box(vec3 ro, vec3 rd, vec3 bmin, vec3 bmax, out float t0, out float t1){
+  vec3 inv = 1. / rd; vec3 a = (bmin - ro) * inv, b = (bmax - ro) * inv; vec3 lo = min(a, b), hi = max(a, b);
+  t0 = max(max(lo.x, lo.y), lo.z); t1 = min(min(hi.x, hi.y), hi.z); return t1 > max(t0, 0.); }
+void plane(vec3 e, int on, vec3 ro, vec3 rd, inout float tP, inout vec3 pc){
+  if (on == 0) return;
+  float w = dot(e, -H + slc * 2. * H), dd = dot(e, rd);
+  if (abs(dd) < 1e-9) return;
+  float t = (w - dot(e, ro)) / dd;
+  if (t <= 0. || t >= tP) return;
+  vec3 tc = (ro + t * rd + H) / (2. * H); tc = mix(tc, slc, e);
+  if (any(lessThan(tc, clipLo - 1e-4)) || any(greaterThan(tc, clipHi + 1e-4))) return;
+  tP = t; pc = cm(sampleV(tc)); }
+float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+void main(){
+  vec4 a = invVP * vec4(ndc, -1., 1.), b = invVP * vec4(ndc, 1., 1.);
+  vec3 ro = a.xyz / a.w, rd = normalize(b.xyz / b.w - ro);
+  vec3 bmin = -H + clipLo * 2. * H, bmax = -H + clipHi * 2. * H;
+  float tP = 1e9; vec3 pc = vec3(0.);
+  plane(vec3(1,0,0), planes.x, ro, rd, tP, pc); plane(vec3(0,1,0), planes.y, ro, rd, tP, pc); plane(vec3(0,0,1), planes.z, ro, rd, tP, pc);
+  vec3 col = vec3(0.); float alpha = 0.;
+  float t0, t1;
+  if (mode != 3 && box(ro, rd, bmin, bmax, t0, t1)) {
+    t0 = max(t0, 0.); float tEnd = min(t1, tP);
+    float diag = length(2. * H), dt = diag / float(steps);
+    float t = t0 + dt * hash(gl_FragCoord.xy);
+    float mx = -1e30;
+    for (int i = 0; i < 4096; i++) {
+      if (t >= tEnd) break;
+      vec3 tc = (ro + t * rd + H) / (2. * H);
+      float v = sampleV(tc);
+      if (mode == 0) { mx = max(mx, v); }
+      else if (mode == 1) {
+        float s = tn(v); float al = 1. - exp(-dens * s * dt);
+        col += (1. - alpha) * al * cm(v); alpha += (1. - alpha) * al;
+        if (alpha > 0.995) break;
+      } else {
+        if (v >= iso) {
+          float lo = t - dt, hi = t;      // bisection for the crossing
+          for (int k = 0; k < 6; k++) { float m = .5 * (lo + hi); if (sampleV((ro + m * rd + H) / (2. * H)) >= iso) hi = m; else lo = m; }
+          vec3 tc2 = (ro + hi * rd + H) / (2. * H);
+          vec3 g = vec3(sampleV(tc2 + vec3(texel.x,0,0)) - sampleV(tc2 - vec3(texel.x,0,0)),
+                        sampleV(tc2 + vec3(0,texel.y,0)) - sampleV(tc2 - vec3(0,texel.y,0)),
+                        sampleV(tc2 + vec3(0,0,texel.z)) - sampleV(tc2 - vec3(0,0,texel.z))) / (texel * 2. * H * 2.);
+          vec3 n = -normalize(g + 1e-12);
+          if (dot(n, rd) > 0.) n = -n;
+          float dif = max(dot(n, -rd), 0.); vec3 hv = normalize(-rd + normalize(vec3(.3,.4,.8)));
+          float spec = pow(max(dot(n, hv), 0.), 40.);
+          vec3 base = cm(iso);
+          col = base * (0.25 + 0.75 * dif) + 0.25 * spec; alpha = 1.; break;
+        }
+      }
+      t += dt;
+    }
+    if (mode == 0 && mx > -1e29) { col = cm(mx); alpha = tn(mx); }
+  }
+  if (tP < 1e8) { col += (1. - alpha) * pc; alpha = 1.; }
+  col += (1. - alpha) * bg;
+  outColor = vec4(col, 1.);
+}`;
+const VS_LINE = `#version 300 es
+in vec3 p; in vec3 c; uniform mat4 VP; out vec3 vc; void main(){ vc = c; gl_Position = VP * vec4(p, 1.); }`;
+const FS_LINE = `#version 300 es
+precision mediump float; in vec3 vc; out vec4 o; void main(){ o = vec4(vc, 1.); }`;
+
+function demoVolume(n = 96) {
+  // Analytic helix of the Glowbox validation (tools/glowbox.py): E = 2 sin^2(250 r) exp(-(r/0.02)^5) [1 + cos(5 theta + 250 z)]
+  const L = 0.1, c = Array.from({ length: n }, (_, i) => -L / 2 + (i + 0.5) * L / n), E = new Float32Array(n * n * n);
+  for (let k = 0, q = 0; k < n; k++) for (let j = 0; j < n; j++) for (let i = 0; i < n; i++, q++) {
+    const x = c[i], y = c[j], z = c[k], r = Math.hypot(x, y), th = Math.atan2(y, x);
+    E[q] = 2 * Math.sin(250 * r) ** 2 * Math.exp(-((r / 0.02) ** 5)) * (1 + Math.cos(5 * th + 250 * z));
+  }
+  return { title: 'demo', dims: [n, n, n], coords: [c, c.slice(), c.slice()], fields: { EMISSION: E }, location: 'POINT_DATA', dataset: 'RECTILINEAR_GRID' };
+}
+function program(vs, fs) {
+  const mk = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+  const p = gl.createProgram(); gl.attachShader(p, mk(gl.VERTEX_SHADER, vs)); gl.attachShader(p, mk(gl.FRAGMENT_SHADER, fs));
+  gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+  const u = {}; const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
+  for (let i = 0; i < n; i++) { const nm = gl.getActiveUniform(p, i).name; u[nm] = gl.getUniformLocation(p, nm); }
+  return { p, u };
+}
+let PV, PL, quadBuf, lineBuf, lineCount = 0, volTex, cmapTex;
+if (gl) {
+  try { PV = program(VS_QUAD, FS_VOL); PL = program(VS_LINE, FS_LINE); }
+  catch (e) { $('empty').textContent = 'WebGL shader error: ' + e.message; throw e; }
+  quadBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+  lineBuf = gl.createBuffer();
+  cmapTex = gl.createTexture();
+}
+
+// small mat4 helpers (column-major)
+const M4 = {
+  persp(f, asp, n, fa) { const t = 1 / Math.tan(f / 2); return [t / asp,0,0,0, 0,t,0,0, 0,0,(fa + n) / (n - fa),-1, 0,0,2 * fa * n / (n - fa),0]; },
+  look(e, c, up) {
+    const z = norm(sub(e, c)), x = norm(cross(up, z)), y = cross(z, x);
+    return [x[0],y[0],z[0],0, x[1],y[1],z[1],0, x[2],y[2],z[2],0, -dot(x,e),-dot(y,e),-dot(z,e),1]; },
+  mul(a, b) { const r = new Array(16).fill(0); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) for (let k = 0; k < 4; k++) r[j * 4 + i] += a[k * 4 + i] * b[j * 4 + k]; return r; },
+  inv(m) {
+    const a = m, r = new Array(16);
+    const b00 = a[0]*a[5]-a[1]*a[4], b01 = a[0]*a[6]-a[2]*a[4], b02 = a[0]*a[7]-a[3]*a[4], b03 = a[1]*a[6]-a[2]*a[5],
+      b04 = a[1]*a[7]-a[3]*a[5], b05 = a[2]*a[7]-a[3]*a[6], b06 = a[8]*a[13]-a[9]*a[12], b07 = a[8]*a[14]-a[10]*a[12],
+      b08 = a[8]*a[15]-a[11]*a[12], b09 = a[9]*a[14]-a[10]*a[13], b10 = a[9]*a[15]-a[11]*a[13], b11 = a[10]*a[15]-a[11]*a[14];
+    const d = 1 / (b00*b11 - b01*b10 + b02*b09 + b03*b08 - b04*b07 + b05*b06);
+    r[0]=(a[5]*b11-a[6]*b10+a[7]*b09)*d; r[1]=(a[2]*b10-a[1]*b11-a[3]*b09)*d; r[2]=(a[13]*b05-a[14]*b04+a[15]*b03)*d; r[3]=(a[10]*b04-a[9]*b05-a[11]*b03)*d;
+    r[4]=(a[6]*b08-a[4]*b11-a[7]*b07)*d; r[5]=(a[0]*b11-a[2]*b08+a[3]*b07)*d; r[6]=(a[14]*b02-a[12]*b05-a[15]*b01)*d; r[7]=(a[8]*b05-a[10]*b02+a[11]*b01)*d;
+    r[8]=(a[4]*b10-a[5]*b08+a[7]*b06)*d; r[9]=(a[1]*b08-a[0]*b10-a[3]*b06)*d; r[10]=(a[12]*b04-a[13]*b02+a[15]*b00)*d; r[11]=(a[9]*b02-a[8]*b04-a[11]*b00)*d;
+    r[12]=(a[5]*b07-a[4]*b09-a[6]*b06)*d; r[13]=(a[0]*b09-a[1]*b07+a[2]*b06)*d; r[14]=(a[13]*b01-a[12]*b03-a[14]*b00)*d; r[15]=(a[8]*b03-a[9]*b01+a[10]*b00)*d;
+    return r; }
+};
+function sub(a, b) { return [a[0]-b[0], a[1]-b[1], a[2]-b[2]]; }
+function dot(a, b) { return a[0]*b[0] + a[1]*b[1] + a[2]*b[2]; }
+function cross(a, b) { return [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]]; }
+function norm(a) { const l = Math.hypot(...a) || 1; return [a[0]/l, a[1]/l, a[2]/l]; }
+
+// Free (trackball) camera: no yaw/pitch angles, so there is no pole where the rotation locks
+function rotAxis(v, k, a) {   // Rodrigues: rotate v about unit axis k by angle a
+  const c = Math.cos(a), s = Math.sin(a), kv = cross(k, v), d = dot(k, v) * (1 - c);
+  return [0, 1, 2].map(i => v[i] * c + kv[i] * s + k[i] * d);
+}
+function camFrame() {          // screen right x, screen up y, eye direction z (orthonormal)
+  const z = norm(S.dir), x = norm(cross(S.up, z)), y = cross(z, x);
+  return { x, y, z };
+}
+function orbit(dx, dy) {
+  const { x, y } = camFrame();
+  let d = rotAxis(S.dir, y, -dx * 0.008), u = rotAxis(S.up, y, -dx * 0.008);
+  d = rotAxis(d, x, -dy * 0.008); u = rotAxis(u, x, -dy * 0.008);
+  S.dir = norm(d); S.up = norm(cross(d, cross(u, d)));   // keep up exactly perpendicular to the view direction
+}
+function setYawPitch(yaw, pitch) {
+  S.dir = [Math.cos(pitch) * Math.cos(yaw), Math.cos(pitch) * Math.sin(yaw), Math.sin(pitch)];
+  S.up = norm(cross(S.dir, cross([0, 0, 1], S.dir)));
+}
+setYawPitch(-0.65, 0.45);
+function camera() {
+  const e = [0, 1, 2].map(i => S.target[i] + S.dist * S.dir[i]);
+  const asp = canvas.width / Math.max(1, canvas.height);
+  const VP = M4.mul(M4.persp(35 * Math.PI / 180, asp, 0.01, 100), M4.look(e, S.target, S.up));
+  return { VP, eye: e };
+}
+
+function uploadVolume() {
+  if (!gl) return;
+  const [nx, ny, nz] = S.V.dims, n = nx * ny * nz, lo = S.dmin, sc = 1 / ((S.dmax - S.dmin) || 1);
+  const maxT = gl.getParameter(gl.MAX_3D_TEXTURE_SIZE);
+  let f = 1; while (Math.ceil(nx / f) > maxT || Math.ceil(ny / f) > maxT || Math.ceil(nz / f) > maxT || (nx / f) * (ny / f) * (nz / f) > 512 ** 3) f++;
+  const mx = Math.ceil(nx / f), my = Math.ceil(ny / f), mz = Math.ceil(nz / f), d = S.data;
+  // reuse the staging buffer and the texture when the size is unchanged (time series: same grid every frame)
+  const same = volTex && S.texDims && S.texDims[0] === mx && S.texDims[1] === my && S.texDims[2] === mz;
+  if (!S.norm32 || S.norm32.length !== mx * my * mz) S.norm32 = new Float32Array(mx * my * mz);
+  const norm32 = S.norm32;
+  if (f === 1) for (let q = 0; q < n; q++) norm32[q] = (d[q] - lo) * sc;
+  else for (let k = 0, q = 0; k < mz; k++) for (let j = 0; j < my; j++) for (let i = 0; i < mx; i++, q++)
+    norm32[q] = (d[i * f + nx * (j * f + ny * k * f)] - lo) * sc;
+  if (!same) { if (volTex) gl.deleteTexture(volTex); volTex = gl.createTexture(); }
+  gl.bindTexture(gl.TEXTURE_3D, volTex);
+  gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+  if (same) { if (floatLinear) gl.texSubImage3D(gl.TEXTURE_3D, 0, 0, 0, 0, mx, my, mz, gl.RED, gl.FLOAT, norm32);
+    else gl.texSubImage3D(gl.TEXTURE_3D, 0, 0, 0, 0, mx, my, mz, gl.RED, gl.HALF_FLOAT, toHalf(norm32)); }
+  else if (floatLinear) gl.texImage3D(gl.TEXTURE_3D, 0, gl.R32F, mx, my, mz, 0, gl.RED, gl.FLOAT, norm32);
+  else gl.texImage3D(gl.TEXTURE_3D, 0, gl.R16F, mx, my, mz, 0, gl.RED, gl.HALF_FLOAT, toHalf(norm32));
+  for (const p of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_3D, p, gl.LINEAR);
+  for (const p of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T, gl.TEXTURE_WRAP_R]) gl.texParameteri(gl.TEXTURE_3D, p, gl.CLAMP_TO_EDGE);
+  S.texDims = [mx, my, mz]; S.texFactor = f;
+}
+function toHalf(src) {
+  const f = new Float32Array(1), u = new Uint32Array(f.buffer), out = new Uint16Array(src.length);
+  for (let i = 0; i < src.length; i++) {
+    f[0] = src[i]; const x = u[0], s = (x >>> 16) & 0x8000; let e = ((x >>> 23) & 0xff) - 112, m = x & 0x7fffff;
+    if (e <= 0) { out[i] = e < -10 ? s : s | (((m | 0x800000) >> (1 - e)) + 0x1000 >> 13); }
+    else if (e >= 31) out[i] = s | 0x7c00; else out[i] = s | ((e << 10) + ((m + 0x1000) >> 13));
+  }
+  return out;
+}
+function uploadCmap() {
+  if (!gl) return;
+  gl.bindTexture(gl.TEXTURE_2D, cmapTex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 256, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, S.lut);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+}
+function buildLines() {
+  const H = S.half, L = [];
+  const C = (x, y, z) => [(2 * x - 1) * H[0], (2 * y - 1) * H[1], (2 * z - 1) * H[2]];
+  const push = (a, b, c) => L.push(...a, ...c, ...b, ...c);
+  if ($('showBox').checked) {
+    const g = [0.55, 0.58, 0.63];
+    for (const [a, b] of [[[0,0,0],[1,0,0]],[[0,1,0],[1,1,0]],[[0,0,1],[1,0,1]],[[0,1,1],[1,1,1]],[[0,0,0],[0,1,0]],[[1,0,0],[1,1,0]],
+      [[0,0,1],[0,1,1]],[[1,0,1],[1,1,1]],[[0,0,0],[0,0,1]],[[1,0,0],[1,0,1]],[[0,1,0],[0,1,1]],[[1,1,0],[1,1,1]]]) push(C(...a), C(...b), g);
+    const cl = S.clip;
+    if (cl.some(r => r[0] > 0 || r[1] < 1)) {
+      const cc = (x, y, z) => C(cl[0][x], cl[1][y], cl[2][z]), y2 = [0.95, 0.8, 0.3];
+      for (const [a, b] of [[[0,0,0],[1,0,0]],[[0,1,0],[1,1,0]],[[0,0,1],[1,0,1]],[[0,1,1],[1,1,1]],[[0,0,0],[0,1,0]],[[1,0,0],[1,1,0]],
+        [[0,0,1],[0,1,1]],[[1,0,1],[1,1,1]],[[0,0,0],[0,0,1]],[[1,0,0],[1,0,1]],[[0,1,0],[0,1,1]],[[1,1,0],[1,1,1]]]) push(cc(...a), cc(...b), y2);
+    }
+  }
+  if ($('showAxes').checked) {
+    const o = C(0, 0, 0), m = 0.35 * Math.max(...H) * 2;
+    push(o, [o[0] + m, o[1], o[2]], [1, .35, .35]); push(o, [o[0], o[1] + m, o[2]], [.31, .83, .42]); push(o, [o[0], o[1], o[2] + m], [.35, .55, 1]);
+  }
+  gl.bindBuffer(gl.ARRAY_BUFFER, lineBuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(L), gl.DYNAMIC_DRAW);
+  lineCount = L.length / 6;
+}
+
+let pending = false;
+function redraw3D() { if (!pending) { pending = true; requestAnimationFrame(() => { pending = false; draw3D(); }); } }
+function draw3D() {
+  if (!gl) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2), r = canvas.getBoundingClientRect();
+  const w = Math.max(1, Math.round(r.width * dpr)), h = Math.max(1, Math.round(r.height * dpr));
+  if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+  gl.viewport(0, 0, w, h);
+  gl.clearColor(0.03, 0.035, 0.045, 1); gl.clear(gl.COLOR_BUFFER_BIT);
+  if (!S.V) return;
+  const { VP } = camera(), IV = M4.inv(VP);
+  gl.useProgram(PV.p); const u = PV.u;
+  gl.uniformMatrix4fv(u.invVP, false, IV);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_3D, volTex); gl.uniform1i(u.vol, 0);
+  gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, cmapTex); gl.uniform1i(u.cmap, 1);
+  gl.uniform3fv(u.H, S.half);
+  gl.uniform3f(u.clipLo, S.clip[0][0], S.clip[1][0], S.clip[2][0]); gl.uniform3f(u.clipHi, S.clip[0][1], S.clip[1][1], S.clip[2][1]);
+  const [nx, ny, nz] = S.V.dims;
+  gl.uniform3f(u.slc, (S.slice[0] + 0.5) / nx, (S.slice[1] + 0.5) / ny, (S.slice[2] + 0.5) / nz);
+  gl.uniform3i(u.planes, $('px').checked ? 1 : 0, $('py').checked ? 1 : 0, $('pz').checked ? 1 : 0);
+  const sc = 1 / ((S.dmax - S.dmin) || 1);
+  gl.uniform1i(u.mode, S.mode);
+  gl.uniform1f(u.wmin, (S.wmin - S.dmin) * sc); gl.uniform1f(u.wmax, (S.wmax - S.dmin) * sc);
+  gl.uniform1f(u.dens, Math.pow(10, $('dens').value / 25 - 1.6));
+  gl.uniform1f(u.iso, (isoValue() - S.dmin) * sc);
+  gl.uniform1i(u.steps, +$('steps').value);
+  gl.uniform3f(u.texel, 1 / S.texDims[0], 1 / S.texDims[1], 1 / S.texDims[2]);
+  gl.uniform3f(u.bg, 0.03, 0.035, 0.045);
+  gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+  const lp = gl.getAttribLocation(PV.p, 'p'); gl.enableVertexAttribArray(lp); gl.vertexAttribPointer(lp, 2, gl.FLOAT, false, 0, 0);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  gl.disableVertexAttribArray(lp);
+  buildLines();
+  if (lineCount) {
+    gl.useProgram(PL.p); gl.uniformMatrix4fv(PL.u.VP, false, VP);
+    gl.bindBuffer(gl.ARRAY_BUFFER, lineBuf);
+    const pp = gl.getAttribLocation(PL.p, 'p'), pc = gl.getAttribLocation(PL.p, 'c');
+    gl.enableVertexAttribArray(pp); gl.enableVertexAttribArray(pc);
+    gl.vertexAttribPointer(pp, 3, gl.FLOAT, false, 24, 0); gl.vertexAttribPointer(pc, 3, gl.FLOAT, false, 24, 12);
+    gl.drawArrays(gl.LINES, 0, lineCount);
+    gl.disableVertexAttribArray(pp); gl.disableVertexAttribArray(pc);
+  }
+}
+
+// ------------------------------------------------------------------------------------------- 2D slices
+// axis a is the slice normal; (h, v) are the in-plane axes shown horizontally / vertically (v increases upwards)
+const SL = [{ a: 2, h: 0, v: 1, el: $('vz') }, { a: 1, h: 0, v: 2, el: $('vy') }, { a: 0, h: 1, v: 2, el: $('vx') }];
+const AXC = ['#ff5a5a', '#4fd36b', '#5a8bff'];
+for (const s of SL) { s.cv = s.el.querySelector('canvas'); s.rd = s.el.querySelector('.read'); s.off = document.createElement('canvas'); }
+function idx(i, j, k) { const [nx, ny] = S.V.dims; return i + nx * (j + ny * k); }
+function sliceGeom(s) {
+  const r = s.cv.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const W = Math.max(1, Math.round(r.width * dpr)), Hh = Math.max(1, Math.round(r.height * dpr));
+  const eh = S.ext[s.h], ev = S.ext[s.v], pad = 10 * dpr, sc = Math.min((W - 2 * pad) / eh, (Hh - 2 * pad) / ev);
+  const w = eh * sc, h = ev * sc;
+  return { W, H: Hh, x0: (W - w) / 2, y0: (Hh - h) / 2, w, h, dpr };
+}
+function drawSlice(s) {
+  const c = s.cv, g = sliceGeom(s);
+  if (c.width !== g.W || c.height !== g.H) { c.width = g.W; c.height = g.H; }
+  const ctx = c.getContext('2d'); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, g.W, g.H);
+  if (!S.V) return;
+  const D = S.V.dims, nh = D[s.h], nv = D[s.v], off = s.off;
+  if (off.width !== nh || off.height !== nv) { off.width = nh; off.height = nv; }
+  const octx = off.getContext('2d'), img = octx.createImageData(nh, nv), px = img.data, lut = S.lut;
+  const lo = S.wmin, sc = 255 / ((S.wmax - S.wmin) || 1), d = S.data, p = [0, 0, 0]; p[s.a] = S.slice[s.a];
+  for (let jv = 0; jv < nv; jv++) {
+    p[s.v] = jv; const row = (nv - 1 - jv) * nh;
+    for (let ih = 0; ih < nh; ih++) {
+      p[s.h] = ih;
+      let t = (d[idx(p[0], p[1], p[2])] - lo) * sc; t = t < 0 ? 0 : t > 255 ? 255 : t | 0;
+      const q = 4 * (row + ih); px[q] = lut[4 * t]; px[q + 1] = lut[4 * t + 1]; px[q + 2] = lut[4 * t + 2]; px[q + 3] = 255;
+    }
+  }
+  octx.putImageData(img, 0, 0);
+  ctx.imageSmoothingEnabled = $('smooth2d').checked;
+  ctx.drawImage(off, g.x0, g.y0, g.w, g.h);
+  // crosshair: the other two slices
+  ctx.lineWidth = 1 * g.dpr; ctx.setLineDash([5 * g.dpr, 4 * g.dpr]);
+  const xh = g.x0 + (S.slice[s.h] + 0.5) / nh * g.w, yv = g.y0 + g.h - (S.slice[s.v] + 0.5) / nv * g.h;
+  ctx.strokeStyle = AXC[s.h]; ctx.globalAlpha = 0.8; ctx.beginPath(); ctx.moveTo(xh, g.y0); ctx.lineTo(xh, g.y0 + g.h); ctx.stroke();
+  ctx.strokeStyle = AXC[s.v]; ctx.beginPath(); ctx.moveTo(g.x0, yv); ctx.lineTo(g.x0 + g.w, yv); ctx.stroke();
+  ctx.setLineDash([]); ctx.globalAlpha = 1; ctx.strokeStyle = AXC[s.a]; ctx.lineWidth = 1.5 * g.dpr; ctx.strokeRect(g.x0, g.y0, g.w, g.h);
+  // axis labels
+  ctx.font = `${11 * g.dpr}px system-ui, sans-serif`; ctx.fillStyle = AXC[s.h]; ctx.textAlign = 'right';
+  ctx.fillText('xyz'[s.h] + ' →', g.x0 + g.w - 4 * g.dpr, g.y0 + g.h - 5 * g.dpr);
+  ctx.fillStyle = AXC[s.v]; ctx.textAlign = 'left'; ctx.fillText('↑ ' + 'xyz'[s.v], g.x0 + 5 * g.dpr, g.y0 + 14 * g.dpr);
+}
+function drawSlices() { for (const s of SL) drawSlice(s); }
+function pickSlice(s, ev) {
+  const g = sliceGeom(s), r = s.cv.getBoundingClientRect();
+  const x = (ev.clientX - r.left) * g.dpr, y = (ev.clientY - r.top) * g.dpr, D = S.V.dims;
+  const ih = Math.floor((x - g.x0) / g.w * D[s.h]), jv = Math.floor((g.y0 + g.h - y) / g.h * D[s.v]);
+  return { ih, jv, inside: ih >= 0 && jv >= 0 && ih < D[s.h] && jv < D[s.v] };
+}
+function readout(s, ev) {
+  if (!S.V) return;
+  const k = pickSlice(s, ev); if (!k.inside) { s.rd.textContent = ''; return; }
+  const p = [0, 0, 0]; p[s.a] = S.slice[s.a]; p[s.h] = k.ih; p[s.v] = k.jv;
+  const C = S.V.coords;
+  s.rd.textContent = `(${p.join(', ')})  x=${fmtLen(C[0][p[0]])} y=${fmtLen(C[1][p[1]])} z=${fmtLen(C[2][p[2]])}  value=${fmt(S.data[idx(...p)])}`;
+}
+for (const s of SL) {
+  let drag = false;
+  const setFrom = ev => { const k = pickSlice(s, ev); if (!k.inside) return; S.slice[s.h] = k.ih; S.slice[s.v] = k.jv; syncSliceUI(); drawSlices(); redraw3D(); };
+  s.cv.addEventListener('pointerdown', ev => { if (!S.V) return; drag = true; s.cv.setPointerCapture(ev.pointerId); setFrom(ev); readout(s, ev); });
+  s.cv.addEventListener('pointermove', ev => { if (!S.V) return; if (drag) setFrom(ev); readout(s, ev); });
+  s.cv.addEventListener('pointerup', () => { drag = false; });
+  s.cv.addEventListener('pointerleave', () => { s.rd.textContent = ''; });
+  s.cv.addEventListener('wheel', ev => { if (!S.V) return; ev.preventDefault();
+    S.slice[s.a] = Math.max(0, Math.min(S.V.dims[s.a] - 1, S.slice[s.a] + (ev.deltaY > 0 ? -1 : 1))); syncSliceUI(); drawSlices(); redraw3D(); readout(s, ev); }, { passive: false });
+}
+
+// ------------------------------------------------------------------------------------------- UI wiring
+function syncSliceUI() {
+  ['sx', 'sy', 'sz'].forEach((id, a) => { $(id).value = S.slice[a]; $(id + 'v').textContent = S.V ? `${S.slice[a]} · ${fmtLen(S.V.coords[a][S.slice[a]])}` : ''; });
+}
+function isoValue() { return S.wmin + $('iso').value / 1000 * (S.wmax - S.wmin); }
+function syncLabels() {
+  $('densv').textContent = fmt(Math.pow(10, $('dens').value / 25 - 1.6));
+  $('isov').textContent = S.V ? fmt(isoValue()) : '';
+  $('stepsv').textContent = $('steps').value;
+  $('rowDens').style.display = S.mode === 1 ? '' : 'none';
+  $('rowIso').style.display = S.mode === 2 ? '' : 'none';
+}
+function drawCbar() {
+  const c = $('cbar'), ctx = c.getContext('2d'), img = ctx.createImageData(256, 1);
+  img.data.set(S.lut); ctx.putImageData(img, 0, 0);
+  $('cbmin').textContent = S.V ? fmt(S.wmin) : '–'; $('cbmax').textContent = S.V ? fmt(S.wmax) : '–';
+}
+function setWindow(lo, hi) { S.wmin = lo; S.wmax = hi > lo ? hi : lo + (Math.abs(lo) * 1e-6 || 1e-12); $('wmin').value = +S.wmin.toPrecision(6); $('wmax').value = +S.wmax.toPrecision(6); drawCbar(); syncLabels(); drawSlices(); redraw3D(); }
+function percentiles(d, p1, p2) {
+  const n = d.length, step = Math.max(1, Math.floor(n / 2e6)), a = new Float32Array(Math.ceil(n / step));
+  for (let i = 0, q = 0; i < n; i += step, q++) a[q] = d[i];
+  a.sort(); return [a[Math.floor(p1 * (a.length - 1))], a[Math.floor(p2 * (a.length - 1))]];
+}
+function selectField(name, keepWindow = false) {
+  S.field = name; S.data = S.V.fields[name];
+  let lo = Infinity, hi = -Infinity, sum = 0, nan = 0; const d = S.data;
+  for (let i = 0; i < d.length; i++) { const v = d[i]; if (!isFinite(v)) { nan++; continue; } if (v < lo) lo = v; if (v > hi) hi = v; sum += v; }
+  if (nan) for (let i = 0; i < d.length; i++) if (!isFinite(d[i])) d[i] = lo;
+  S.dmin = lo; S.dmax = hi;
+  S.stats = `min ${fmt(lo)}   max ${fmt(hi)}   mean ${fmt(sum / (d.length - nan))}` + (nan ? `\n${nan} NaN/Inf values (shown as min)` : '');
+  updateInfo(); uploadVolume();
+  if (keepWindow) setWindow(S.wmin, S.wmax); else setWindow(lo, hi);
+}
+function updateInfo() {
+  const V = S.V, D = V.dims;
+  const sp = [0, 1, 2].map(a => V.coords[a].length > 1 ? (V.coords[a][D[a] - 1] - V.coords[a][0]) / (D[a] - 1) : 0);
+  $('info').textContent = `${S.fileName}\n${V.dataset} · ${V.location}\n${D.join(' × ')} = ${(D[0] * D[1] * D[2]).toLocaleString()} values\n` +
+    `spacing ${sp.map(fmtLen).join(', ')}\n` +
+    `x ${fmtLen(V.coords[0][0])} … ${fmtLen(V.coords[0][D[0] - 1])}\ny ${fmtLen(V.coords[1][0])} … ${fmtLen(V.coords[1][D[1] - 1])}\nz ${fmtLen(V.coords[2][0])} … ${fmtLen(V.coords[2][D[2] - 1])}\n` +
+    (S.stats || '') + (S.texFactor > 1 ? `\n3D view downsampled ×${S.texFactor}` : '');
+}
+// keep = next frame of a time series: when the grid is the same, keep slices, clip box, camera, field and (optionally) colour range
+function loadVolume(V, name, keep = false) {
+  const same = keep && S.V && V.dims.every((n, a) => n === S.V.dims[a]);
+  S.V = V; S.fileName = name;
+  const D = V.dims;
+  S.ext = [0, 1, 2].map(a => { const c = V.coords[a]; return D[a] > 1 ? Math.abs(c[D[a] - 1] - c[0]) * D[a] / (D[a] - 1) : (Math.max(...S.ext) || 1) / 50; });
+  const m = Math.max(...S.ext); S.half = S.ext.map(e => Math.max(e / m, 1e-3));
+  if (!same) {
+    S.slice = D.map(n => Math.floor(n / 2)); S.clip = [[0, 1], [0, 1], [0, 1]];
+    ['cx0','cy0','cz0'].forEach(id => $(id).value = 0); ['cx1','cy1','cz1'].forEach(id => $(id).value = 1000);
+    ['sx', 'sy', 'sz'].forEach((id, a) => { $(id).max = D[a] - 1; });
+  }
+  const fs = $('field'), names = Object.keys(V.fields);
+  if (!same || fs.options.length !== names.length || names.some((f, i) => fs.options[i].textContent !== f)) {
+    fs.innerHTML = '';
+    for (const f of names) { const o = document.createElement('option'); o.textContent = f; fs.appendChild(o); }
+  }
+  const pref = (same && V.fields[S.field]) ? S.field : (names.find(f => /emission/i.test(f)) || names[0]);
+  fs.value = pref;
+  $('empty').style.display = 'none';
+  selectField(pref, same && pref === S.field && $('tlock').checked); syncSliceUI();
+  if (!same) setView('iso');
+}
+async function openFile(f) {
+  $('busy').style.display = 'flex'; await new Promise(r => setTimeout(r, 20));
+  try { const buf = await f.arrayBuffer(); loadVolume(parseVTK(buf), f.name); }
+  catch (e) { alert('Could not read ' + f.name + ':\n' + e.message); console.error(e); }
+  finally { $('busy').style.display = 'none'; }
+}
+
+// ------------------------------------------------------------------------------------------- time series
+// Frames stay on disk as File handles; only the frame on screen (and, while playing, the next one) is held in memory.
+const T = { files: [], i: -1, want: -1, cache: new Map(), run: null, playing: false };
+const frameNum = n => { const m = n.match(/(\d+)(?!.*\d)/); return m ? +m[1] : NaN; };
+const seriesKey = n => n.replace(/(\d+)(?!.*\d)/, '#');
+function openFiles(list, fromFolder = false) {
+  let fs = [...list].filter(f => /\.vtk$/i.test(f.name));
+  if (fromFolder) fs = fs.filter(f => (f.webkitRelativePath || f.name).split('/').length <= 2); // top level of the folder only
+  if (!fs.length) { alert('No .vtk files found' + (fromFolder ? ' at the top level of that folder.' : '.')); return; }
+  if (fs.length === 1) { closeSeries(); openFile(fs[0]); return; }
+  // several naming patterns (e.g. Reconstruction_#.vtk and NeRF_#.vtk): use the largest group
+  const groups = new Map(); for (const f of fs) { const k = seriesKey(f.name); groups.set(k, [...(groups.get(k) || []), f]); }
+  const [key, grp] = [...groups.entries()].sort((a, b) => b[1].length - a[1].length)[0];
+  grp.sort((a, b) => (frameNum(a.name) - frameNum(b.name)) || a.name.localeCompare(b.name));
+  stopPlay(); T.files = grp; T.cache.clear(); T.i = -1;
+  $('tsec').style.display = ''; $('tf').max = grp.length - 1; $('tf').value = 0;
+  $('tstat').textContent = groups.size > 1 ? `Showing ${key} (${grp.length} files); ${fs.length - grp.length} other .vtk files ignored` : '';
+  showFrame(0);
+}
+function closeSeries() { stopPlay(); T.files = []; T.cache.clear(); T.i = T.want = -1; $('tsec').style.display = 'none'; }
+function readFrame(i) {
+  if (!T.cache.has(i)) {
+    const p = T.files[i].arrayBuffer().then(parseVTK);
+    p.catch(() => T.cache.delete(i));
+    T.cache.set(i, p);
+  }
+  return T.cache.get(i);
+}
+const stepIdx = (i, d) => { const n = T.files.length, j = i + d; return $('tloop').checked ? (j + n) % n : Math.max(0, Math.min(n - 1, j)); };
+function frameLabel(j) { const f = T.files[j]; const k = frameNum(f.name); return `${isNaN(k) ? '' : k + ' · '}${j + 1}/${T.files.length}`; }
+async function frameLoop() {
+  while (T.files.length && T.want !== T.i) {
+    const j = T.want, f = T.files[j];
+    $('tstat').textContent = 'Reading ' + f.name + '…'; $('tfv').textContent = frameLabel(j);
+    let V;
+    try { V = await readFrame(j); }
+    catch (e) { console.error(e); stopPlay(); alert('Could not read ' + f.name + ':\n' + e.message); T.want = T.i; break; }
+    if (T.files[j] !== f) break;              // a different series was opened meanwhile
+    T.i = j;
+    loadVolume(V, `${f.name}   [frame ${j + 1} of ${T.files.length}]`, true);
+    $('tf').value = j; $('tfv').textContent = frameLabel(j);
+    const nx = stepIdx(j, 1);
+    for (const k of [...T.cache.keys()]) if (k !== j && !(T.playing && k === nx)) T.cache.delete(k);
+    if (T.playing && nx !== j) readFrame(nx).catch(() => {});
+    $('tstat').textContent = '';
+    await new Promise(r => setTimeout(r, 0)); // let the browser paint and handle input
+  }
+}
+function showFrame(i) {
+  if (!T.files.length) return Promise.resolve();
+  T.want = Math.max(0, Math.min(T.files.length - 1, i));
+  if (!T.run) T.run = frameLoop().finally(() => { T.run = null; if (T.files.length && T.want !== T.i && T.want >= 0) showFrame(T.want); });
+  return T.run;
+}
+function stopPlay() { T.playing = false; $('tplay').textContent = '▶ Play'; }
+async function play() {
+  if (T.playing || T.files.length < 2) return;
+  T.playing = true; $('tplay').textContent = '⏸ Pause';
+  const tok = T.playTok = (T.playTok || 0) + 1;
+  while (T.playing && tok === T.playTok) {
+    const t0 = performance.now(), nx = stepIdx(T.i, 1);
+    if (nx === T.i) { stopPlay(); break; }    // end reached without loop
+    await showFrame(nx);
+    const wait = 1000 / +$('tfps').value - (performance.now() - t0);
+    if (wait > 0) await new Promise(r => setTimeout(r, wait));
+  }
+}
+$('tf').oninput = () => { stopPlay(); showFrame(+$('tf').value); };
+$('tprev').onclick = () => { stopPlay(); showFrame(stepIdx(T.want, -1)); };
+$('tnext').onclick = () => { stopPlay(); showFrame(stepIdx(T.want, 1)); };
+$('tplay').onclick = () => T.playing ? stopPlay() : play();
+$('tfps').oninput = () => $('tfpsv').textContent = $('tfps').value; $('tfpsv').textContent = $('tfps').value;
+document.addEventListener('keydown', e => {
+  const t = e.target;
+  if (!T.files.length || /^(SELECT|TEXTAREA|BUTTON)$/.test(t.tagName) || (t.tagName === 'INPUT' && t.id !== 'tf' && t.type !== 'checkbox')) return;
+  if (e.key === 'ArrowRight') { e.preventDefault(); stopPlay(); showFrame(stepIdx(T.want, 1)); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); stopPlay(); showFrame(stepIdx(T.want, -1)); }
+  else if (e.key === ' ') { e.preventDefault(); T.playing ? stopPlay() : play(); }
+});
+
+$('drop').onclick = () => $('file').click();
+$('file').onchange = e => { if (e.target.files.length) openFiles(e.target.files); e.target.value = ''; };
+$('opendir').onclick = () => $('dir').click();
+$('dir').onchange = e => { if (e.target.files.length) openFiles(e.target.files, true); e.target.value = ''; };
+document.addEventListener('dragover', e => { e.preventDefault(); document.body.classList.add('dragging'); });
+document.addEventListener('dragleave', e => { if (e.target === document.documentElement || !e.relatedTarget) document.body.classList.remove('dragging'); });
+document.addEventListener('drop', e => { e.preventDefault(); document.body.classList.remove('dragging'); if (e.dataTransfer.files.length) openFiles(e.dataTransfer.files); });
+
+$('demo').onclick = () => { closeSeries(); loadVolume(demoVolume(), 'demo: analytic helix 96³'); };
+$('field').onchange = e => selectField(e.target.value);
+$('cmap').onchange = e => { S.lut = makeLUT(e.target.value); uploadCmap(); drawCbar(); drawSlices(); redraw3D(); };
+$('wmin').onchange = () => setWindow(+$('wmin').value, S.wmax);
+$('wmax').onchange = () => setWindow(S.wmin, +$('wmax').value);
+$('wfull').onclick = () => S.V && setWindow(S.dmin, S.dmax);
+$('wauto').onclick = () => { if (!S.V) return; const [a, b] = percentiles(S.data, 0.001, 0.999); setWindow(a, b); };
+$('mode').onchange = e => { S.mode = +e.target.value; syncLabels(); redraw3D(); };
+for (const id of ['dens', 'iso', 'steps']) $(id).oninput = () => { syncLabels(); redraw3D(); };
+for (const id of ['showBox', 'showAxes', 'px', 'py', 'pz']) $(id).onchange = redraw3D;
+$('smooth2d').onchange = drawSlices;
+['sx', 'sy', 'sz'].forEach((id, a) => $(id).oninput = () => { if (!S.V) return; S.slice[a] = +$(id).value; syncSliceUI(); drawSlices(); redraw3D(); });
+$('scentre').onclick = () => { if (!S.V) return; S.slice = S.V.dims.map(n => Math.floor(n / 2)); syncSliceUI(); drawSlices(); redraw3D(); };
+$('sfollow').onclick = () => { if (!S.V) return; let m = -Infinity, q = 0; const d = S.data; for (let i = 0; i < d.length; i++) if (d[i] > m) { m = d[i]; q = i; }
+  const [nx, ny] = S.V.dims; S.slice = [q % nx, Math.floor(q / nx) % ny, Math.floor(q / (nx * ny))]; syncSliceUI(); drawSlices(); redraw3D(); };
+const clipIds = [['cx0', 'cx1'], ['cy0', 'cy1'], ['cz0', 'cz1']];
+clipIds.forEach(([a, b], ax) => {
+  const upd = () => { let lo = +$(a).value / 1000, hi = +$(b).value / 1000; if (lo > hi - 0.002) { lo = Math.min(lo, hi - 0.002); } S.clip[ax] = [Math.max(0, lo), Math.min(1, hi)]; redraw3D(); };
+  $(a).oninput = upd; $(b).oninput = upd;
+});
+$('creset').onclick = () => { S.clip = [[0, 1], [0, 1], [0, 1]]; clipIds.forEach(([a, b]) => { $(a).value = 0; $(b).value = 1000; }); redraw3D(); };
+$('cslice').onclick = () => { if (!S.V) return; S.clip = S.slice.map((s, a) => [(s + 0.5) / S.V.dims[a], 1]); clipIds.forEach(([a, b], ax) => { $(a).value = Math.round(S.clip[ax][0] * 1000); $(b).value = 1000; }); redraw3D(); };
+function setView(v) {
+  S.target = [0, 0, 0]; S.dist = 6;
+  if (v === 'x') setYawPitch(0, 0); else if (v === 'y') setYawPitch(Math.PI / 2, 0);
+  else if (v === 'z') { S.dir = [0, 0, 1]; S.up = [0, 1, 0]; } else setYawPitch(-0.65, 0.45);
+  redraw3D();
+}
+document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => setView(b.dataset.view));
+$('shot').onclick = () => { draw3D(); const a = document.createElement('a'); a.download = (S.fileName || 'volume').replace(/\.vtk$/i, '') + '_3d.png'; a.href = canvas.toDataURL('image/png'); a.click(); };
+
+// 3D mouse: left-drag rotate, right/shift-drag pan, wheel zoom
+let drag3 = null;
+canvas.addEventListener('contextmenu', e => e.preventDefault());
+canvas.addEventListener('pointerdown', e => { drag3 = { x: e.clientX, y: e.clientY, pan: e.button === 2 || e.shiftKey }; canvas.setPointerCapture(e.pointerId); });
+canvas.addEventListener('pointermove', e => {
+  if (!drag3) return; const dx = e.clientX - drag3.x, dy = e.clientY - drag3.y; drag3.x = e.clientX; drag3.y = e.clientY;
+  if (drag3.pan) {
+    const { x: r, y: u } = camFrame(), k = S.dist * 0.0012;
+    S.target = [0, 1, 2].map(i => S.target[i] - r[i] * dx * k + u[i] * dy * k);
+  } else orbit(dx, dy);
+  redraw3D();
+});
+canvas.addEventListener('pointerup', () => { drag3 = null; });
+canvas.addEventListener('wheel', e => { e.preventDefault(); S.dist = Math.max(0.6, Math.min(20, S.dist * Math.exp(e.deltaY * 0.0012))); redraw3D(); }, { passive: false });
+
+{ // maximize / full-screen buttons on every view (Esc restores)
+  const ro = new ResizeObserver(() => { drawSlices(); redraw3D(); });
+  ro.observe($('main'));
+  const views = [...document.querySelectorAll('#main .view')];
+  const setMax = v => {
+    views.forEach(w => { w.classList.toggle('maxed', w === v); const b = w.querySelector('.bmax'); b.textContent = w === v ? '⤡' : '⤢'; b.title = w === v ? 'Restore the four views (Esc)' : 'Maximize this view'; });
+    $('main').classList.toggle('max', !!v);
+    drawSlices(); redraw3D();
+  };
+  views.forEach(v => {
+    ro.observe(v);
+    const bar = document.createElement('div'); bar.className = 'vbtn';
+    const bm = document.createElement('button'); bm.className = 'bmax';
+    const bf = document.createElement('button'); bf.textContent = '⛶'; bf.title = 'Maximize and make the whole page full screen; the side panel stays (Esc to leave)';
+    bm.onclick = () => { setMax(v.classList.contains('maxed') ? null : v); bm.blur(); };
+    bf.onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else { setMax(v); document.documentElement.requestFullscreen(); } bf.blur(); };
+    bar.append(bm, bf); v.append(bar);
+  });
+  setMax(null);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !document.fullscreenElement && $('main').classList.contains('max')) setMax(null); });
+  document.addEventListener('fullscreenchange', () => { drawSlices(); redraw3D(); });
+}
+if (gl) { uploadCmap(); }
+drawCbar(); syncLabels(); drawSlices(); redraw3D();
+{ // URL hash options, e.g. vtk_viewer.html#demo&mode=2&view=z&planes=xz
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (h.has('demo')) loadVolume(demoVolume(), 'demo: analytic helix 96³');
+  if (h.has('mode')) { $('mode').value = h.get('mode'); S.mode = +h.get('mode'); syncLabels(); }
+  if (h.has('planes')) { const p = h.get('planes'); $('px').checked = p.includes('x'); $('py').checked = p.includes('y'); $('pz').checked = p.includes('z'); }
+  if (h.has('view')) setView(h.get('view'));
+  redraw3D();
+}
+</script>
+</body>
+</html>
